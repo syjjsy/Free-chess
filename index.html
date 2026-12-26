@@ -38,13 +38,39 @@ dialog{width:min(92vw,360px);padding:24px;line-height:1.8}dialog::backdrop{backg
 .sq.castle:after{inset:3%;border:2px dashed var(--blue);border-radius:10%}
 .sq.victim:after{inset:3%;border:2px dashed #c84439;border-radius:10%}
 .rules{max-height:58vh;overflow:auto;margin-top:10px}.rules p{margin:4px 0 14px}.rules strong{color:var(--blue)}
+[hidden]{display:none!important}
+#mode{gap:2px;margin-left:24px;background:#f0f3fa;padding:3px;border-radius:11px}
+#mode button{width:auto;padding:0 14px;min-height:32px;font-size:14px}
+#mode .on{color:white;background:var(--blue)!important;font-weight:600}
+header>.row{margin-left:auto}
+.duo #topP,.away svg,.away .special,dialog.awayView{transform:rotate(180deg)}
+.duo .sq .special{bottom:auto;top:4%}.duo .sq.away .special{top:auto;bottom:4%}
+.duo .avatar{background:white;border:1px solid var(--line)}.duo .avatar.bot{background:#d7e1f5}
+.duo .player strong{font-size:16px}.duo .player .turn{font-weight:600}
+.duo #hint{display:none}
+#pair p{line-height:1.8;color:var(--muted);margin:10px 0 0}
+#pair .row{background:var(--pale);padding:14px;border-radius:12px;margin-top:15px;justify-content:space-between}
+#pair .row span{display:flex;align-items:center;gap:6px}
+#pair .row strong{color:var(--blue)}
+@media(max-width:800px){
+.brand small{display:none}#mode{margin-left:10px}#mode button{padding:0 10px;font-size:13px;min-height:31px}
+header{padding:0 3%}header button,header .help{width:32px;padding:0}
+header .divider{display:none}.duo main{width:min(96vw,580px,max(280px,100svh - 190px))}
+.duo .player{height:50px}.duo #pair{padding:14px}.duo .log{order:-1}.duo #pair .row{margin-top:10px}
+.duo #pair p{font-size:13px}.duo #pair h2{font-size:15px}
+.duo #start{margin-top:10px;min-height:38px}
+.duo #moves{height:38px}.duo .log h2{padding:6px 16px}.duo .tools{order:-1;border-top:0;border-bottom:1px solid var(--line)}
+}
+@media(max-width:360px){.brand{letter-spacing:0}.brand i{display:none}#mode button{padding:0 7px}}
 </style>
-<header><div class="brand"><i id="logo"></i>弈境<small>CHESS</small></div><div class="row"><button id="sound" title="开关音效"></button><button id="theme" title="切换配色" data-i="palette"></button><i class="divider"></i><button class="help" id="help" data-i="help"><span>帮助</span></button></div></header>
+<header><div class="brand"><i id="logo"></i>弈境<small>CHESS</small></div><div id="mode" class="row" role="group" aria-label="对局模式"><button id="aiMode">人机</button><button id="twoMode">双人对弈</button></div><div class="row"><button id="sound" title="开关音效"></button><button id="theme" title="切换配色" data-i="palette"></button><i class="divider"></i><button class="help" id="help" data-i="help"><span>帮助</span></button></div></header>
 <main><section><div class="player" id="topP"></div><div id="board" aria-label="国际象棋棋盘"></div><div class="player" id="bottomP"></div></section>
-<aside><div class="card"><h2 data-i="sliders">对局设置<button class="push" id="levels">全部等级 ›</button></h2>
+<aside><div class="card"><div id="solo"><h2 data-i="sliders">对局设置<button class="push" id="levels">全部等级 ›</button></h2>
 <div class="land"><svg viewBox="0 0 290 104" preserveAspectRatio="none"><circle cx="240" cy="33" r="21" fill="white"/><g fill="currentColor"><path opacity=".13" d="M50 104L137 54 153 60 202 22 250 66 290 35V104Z"/><path opacity=".32" d="M93 104L154 67 166 70 202 22 193 50 214 44 240 73 290 44V104Z"/><path opacity=".48" d="M135 104L200 63 215 70 247 43 290 79V104Z"/><path opacity=".69" d="M155 104Q217 82 237 83L290 60V104Z"/><path d="M196 104L290 80V104Z"/><path id="pine" d="M0 0l-4 10h2l-5 9h3l-5 10H9L4 19h3l-5-9h2Z" transform="translate(266 57)"/><use href="#pine" x="14" y="-5"/><use href="#pine" x="-23" y="13"/><use href="#pine" x="-14" y="9"/></g></svg><small id="level"></small><strong id="rank"></strong><small id="style"></small></div>
 <div id="scale"></div><div class="ends"><span>入门</span><span>进阶</span><span>高手</span></div>
-<div class="label">选择执子</div><div class="segment" id="colors"><button data-c="w"><i class="stone"></i>白方</button><button data-c="b"><i class="stone black"></i>黑方</button><button data-c="r"><i class="stone rand"></i>随机</button></div><button id="start" class="primary" data-i="plus">新对局</button></div>
+<div class="label">选择执子</div><div class="segment" id="colors"><button data-c="w"><i class="stone"></i>白方</button><button data-c="b"><i class="stone black"></i>黑方</button><button data-c="r"><i class="stone rand"></i>随机</button></div></div>
+<div id="pair" hidden><h2 data-i="user">双人同屏</h2><div class="row"><span><i class="stone"></i>白方</span><strong id="who" aria-live="polite"></strong><span><i class="stone black"></i>黑方</span></div><p>将手机平放，两人对坐，各自的棋子朝向自己。白方先行，双方轮流落子。翻转可交换座位。</p></div>
+<button id="start" class="primary" data-i="plus">新对局</button></div>
 <div class="card log"><h2 data-i="list">走棋记录<span class="push" id="count"></span></h2><div id="moves"></div><div class="tools"><button id="undo" data-i="undo">悔棋</button><button id="hint" data-i="bulb">提示</button><button id="flip" data-i="flip">翻转</button></div></div></aside></main>
 <dialog id="modal"></dialog><div id="toast" hidden></div>
 <script id="lib">
@@ -143,10 +169,19 @@ return '<svg class="piece" viewBox="0 0 48 48" fill="'+f+'" stroke="'+ink+'" str
 $('logo').innerHTML=piece('n',true).replaceAll('#172137','var(--blue)')
 const ranks=['初识棋盘','新手棋友','入门棋手','稳步成长','战术学徒','进阶棋手','战术能手','熟练棋手','资深棋手','强力对手','精英棋手','巅峰挑战'],styles=['自由尝试','偶有疏漏','看重子力','留意回击','注重防守','攻守均衡','寻找战机','谨慎交换','重视计算','深入推演','严密应对','全力计算'],depth=[1,1,1,2,2,3,3,4,4,5,6,7]
 const board=$('board'),modal=$('modal'),workerURL=URL.createObjectURL(new Blob([$('lib').textContent,'\n;',$('engine').textContent],{type:'text/javascript'}))
+let duo=false
+const myTurn=()=>duo||game.turn()===human
 let game=new Chess(),level=6,next=6,color='w',human='w',flip=false,sel='',legal=[],hint=[],historyList=[],over='',job,delay,toastTimer,theme=0,sound=true,audio,times={w:0,b:0},tick=0,drag
 function toast(t){clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=t;toastTimer=setTimeout(()=>$('toast').hidden=true,2100)}
-function show(html){modal.innerHTML=html;modal.showModal()}
+function show(html,away=false){modal.classList.toggle("awayView",away);modal.innerHTML=html;modal.showModal()}
 function settings(){
+ document.body.classList.toggle('duo',duo)
+ $('solo').hidden=duo;$('pair').hidden=!duo
+ for(let id of ['aiMode','twoMode']){
+ let active=(id==='twoMode')===duo
+ $(id).classList.toggle('on',active);$(id).setAttribute('aria-pressed',active)
+ }
+ if(duo){$('start').lastChild.textContent='双人新对局';return}
  $('rank').textContent=ranks[next-1];$('level').textContent='Lv. '+String(next).padStart(2,'0');$('style').textContent=styles[next-1]+' · 最深 '+depth[next-1]+' 层'
  $('scale').innerHTML=ranks.map((name,i)=>'<button title="'+(i+1)+' 级 · '+name+'" aria-label="'+(i+1)+' 级" class="'+(i<next?'on':'')+'" onclick="choose('+(i+1)+')"></button>').join('')
  for(let b of $('colors').children)b.classList.toggle('on',color===b.dataset.c)
@@ -155,7 +190,7 @@ function settings(){
 function choose(n){next=n;settings()}
 $('colors').onclick=e=>{let b=e.target.closest('button');if(b){color=b.dataset.c;settings()}}
 $('levels').onclick=()=>show('<h2>选择电脑等级</h2><div style="max-height:60vh;overflow:auto">'+ranks.map((name,i)=>'<button style="width:100%;justify-content:start;'+(next===i+1?'background:var(--pale);color:var(--blue)':'')+'" onclick="choose('+(i+1)+');modal.close()">Lv.'+String(i+1).padStart(2,'0')+'　'+name+'<small class="push">'+styles[i]+' · '+depth[i]+' 层</small></button>').join('')+'</div><p>层数是常规搜索上限，每方走一步算一层。等级越高，思考时间越长，选棋越严格。新对局生效。</p><button class="primary" onclick="modal.close()">关闭</button>')
-$('help').onclick=()=>show('<h2>对局帮助</h2><p>白方先行。点击棋子再点目标格，或直接拖动。圆点表示可走，圆环表示可吃。黄色标记上一步，绿色标记提示。</p><div class="rules"><strong>王车易位</strong><p>先选王，再点标记的落点或对应的车，也可拖动王到这两个位置之一。</p><p>短易位 O-O　王从 e 列到 g 列，h 列的车到 f 列。<br>长易位 O-O-O　王从 e 列到 c 列，a 列的车到 d 列。</p><p>王和参与的车都必须从未移动，且中间没有棋子。王不能正在被将军，也不能经过或落在受攻击的格子。车受攻击仍可易位。</p><strong>吃过路兵</strong><p>对方的兵从起点直进两格，停在己方兵旁边时，己方兵仅可在紧接的一步斜走到它越过的格子，将它吃掉。红色虚线标出被吃的兵。</p><strong>兵升变</strong><p>兵到达对方底线时，立即选择升变为后、车、象或马。</p><strong>胜负与和棋</strong><p>王被将军且无合法走法即将死。未被将军却无棋可走为逼和。本页在子力不足、同一局面第三次出现或双方各走 50 步未动兵也未吃子时自动判和。</p><p>双方时钟显示累计用时，首步后开始计时，无超时限制。悔棋退回到你上次走棋前。</p><p>设置在新对局时生效。对局仅在本页保留，刷新会重置。</p></div><button class="primary" onclick="modal.close()">知道了</button>')
+$('help').onclick=()=>show('<h2>对局帮助</h2><p>白方先行。点击棋子再点目标格，或直接拖动。圆点表示可走，圆环表示可吃。黄色标记上一步，绿色标记提示。</p><div class="rules"><strong>双人对弈</strong><p>点击顶部“双人对弈”，把手机平放在两人之间。双方轮流走棋，蓝色时钟表示当前走棋方。悔棋一次退回一步，翻转可交换双方位置。切换模式会重新开局。</p><strong>王车易位</strong><p>先选王，再点标记的落点或对应的车，也可拖动王到这两个位置之一。</p><p>短易位 O-O　王从 e 列到 g 列，h 列的车到 f 列。<br>长易位 O-O-O　王从 e 列到 c 列，a 列的车到 d 列。</p><p>王和参与的车都必须从未移动，且中间没有棋子。王不能正在被将军，也不能经过或落在受攻击的格子。车受攻击仍可易位。</p><strong>吃过路兵</strong><p>对方的兵从起点直进两格，停在己方兵旁边时，己方兵仅可在紧接的一步斜走到它越过的格子，将它吃掉。红色虚线标出被吃的兵。</p><strong>兵升变</strong><p>兵到达对方底线时，立即选择升变为后、车、象或马。</p><strong>胜负与和棋</strong><p>王被将军且无合法走法即将死。未被将军却无棋可走为逼和。本页在子力不足、同一局面第三次出现或双方各走 50 步未动兵也未吃子时自动判和。</p><p>双方时钟显示累计用时，首步后开始计时，无超时限制。悔棋退回到你上次走棋前。</p><p>设置在新对局时生效。对局仅在本页保留，刷新会重置。</p></div><button class="primary" onclick="modal.close()">知道了</button>')
 function toggle(){ $('sound').innerHTML=icon(sound?'sound':'mute');$('sound').setAttribute('aria-label',sound?'关闭音效':'开启音效') }
 $('sound').onclick=()=>{sound=!sound;toggle();if(sound)beep()}
 function beep(capture){if(!sound)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=capture?390:620;o.frequency.exponentialRampToValueAtTime(125,t+.07);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(audio.destination);o.start();o.stop(t+.1)}catch{}}
@@ -166,9 +201,15 @@ function clock(){
  let s=Math.floor((times[c]+(tick&&side===c&&!over?now-tick:0))/1000)
  $('time'+c).textContent=[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
  }}
+function topColor(){return flip?'w':'b'}
 function players(){
+ if(duo)$('who').textContent=over||(game.turn()==='w'?'白方':'黑方')+(game.in_check()?'被将军':'走棋')
  for(let c of ['w','b']){
  let me=c===human,active=!over&&game.turn()===c
+ if(duo){
+ $(c===topColor()?'topP':'bottomP').innerHTML='<span class="avatar '+(c==='b'?'bot':'')+'">'+piece('k',c==='w')+'</span><strong>'+(c==='w'?'白方':'黑方')+'</strong>'+(active?'<span class="turn">'+(game.in_check()?'将军 · ':'')+'轮到你</span>':'')+'<span class="clock '+(active?'active':'')+'">'+icon('clock')+'<span id="time'+c+'"></span></span>'
+ continue
+ }
  $(c===(flip?'b':'w')?'bottomP':'topP').innerHTML='<span class="avatar '+(me?'':'bot')+'">'+icon(me?'user':'bot')+'</span><div><strong>'+(me?'你':'电脑')+'</strong>'+(me?'':'<span class="badge">Lv. '+level+'</span>')+'<small>'+(c==='w'?'白方':'黑方')+'</small></div>'+(active?'<span class="turn">'+(game.in_check()?'将军 · ':'')+(me?'轮到你':'思考中…')+'</span>':'')+'<span class="clock '+(active?'active':'')+'">'+icon('clock')+'<span id="time'+c+'"></span></span>'
  }clock()
 }
@@ -192,6 +233,7 @@ function draw(){
  let dest=legal.find(m=>m.to===s),label=specialName(dest)
  let rook=legal.find(m=>castleRook(m)===s),victim=legal.some(m=>m.flags==='e'&&extraSquares(m).includes(s))
  el.dataset.s=s;el.className='sq '+((x+y)%2?'d ':'')+([last?.from,last?.to,...extraSquares(last)].includes(s)?'last ':'')+(hint.includes(s)?'hint ':'')+(sel===s?'sel ':'')+(rook?'castle ':victim?'victim ':dest?(p||dest.flags==='e'?'capture ':'target '):'')+(check&&p?.type==='k'&&p.color===game.turn()?'check':'')
+ if(duo&&(p?p.color:game.turn())===topColor())el.classList.add('away')
  el.setAttribute('aria-label',s+(p?(p.color==='w'?'白':'黑')+({p:'兵',k:'王',q:'后',b:'象',n:'马',r:'车'})[p.type]:'')+(label||specialName(rook)))
  el.innerHTML=(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<b class="file">'+s[0]+'</b>')+(p?piece(p.type,p.color==='w'):'')+(label?'<span class="special">'+label+'</span>':'')
  }}
@@ -200,7 +242,7 @@ function render(){
  let html=''
  for(let i=0;i<historyList.length;i+=2)html+='<div><small>'+(1+i/2)+'.</small>'+historyList.slice(i,i+2).map((m,j)=>'<span class="'+(i+j===historyList.length-1?'now':'')+'">'+m.san+'</span>').join('')+'</div>'
  $('moves').innerHTML=html||'<p>'+icon('list')+'等待第一步棋</p>';$('moves').scrollTop=$('moves').scrollHeight
- $('undo').disabled=!historyList.some(m=>m.color===human);$('hint').disabled=!!over||game.turn()!==human||!!job
+ $('undo').disabled=!historyList.some(m=>duo||m.color===human);$('hint').disabled=!!over||!myTurn()||!!job
  if(over)$('count').textContent=over
 }
 function clearPick(){sel='';legal=[];hint=[]}
@@ -228,44 +270,53 @@ function move(m){
  if(tick)times[played.color]+=now-tick
  tick=now;historyList.push(played);beep(played.captured)
  if(specialName(played))toast((played.color==='w'?'白方':'黑方')+' · '+(played.promotion?'升变为'+({q:'后',r:'车',b:'象',n:'马'})[played.promotion]:played.flags==='e'?'吃过路兵':specialName(played)))
- over=game.in_checkmate()?(game.turn()===human?'将死 · 电脑获胜':'将死 · 你赢了'):game.in_stalemate()?'逼和':game.insufficient_material()?'子力不足 · 和棋':game.in_threefold_repetition()?'三次重复 · 和棋':game.in_draw()?'五十回合 · 和棋':''
+ over=game.in_checkmate()?duo?(played.color==='w'?'将死 · 白方获胜':'将死 · 黑方获胜'):(game.turn()===human?'将死 · 电脑获胜':'将死 · 你赢了'):game.in_stalemate()?'逼和':game.insufficient_material()?'子力不足 · 和棋':game.in_threefold_repetition()?'三次重复 · 和棋':game.in_draw()?'五十回合 · 和棋':''
  render()
  if(over){modal.close();show('<h2>'+over+'</h2><p>本局共走了 '+historyList.length+' 步</p><button class="primary" onclick="startGame()">再来一局</button><button style="width:100%" onclick="modal.close()">查看棋盘</button>')}
- else if(game.turn()!==human)compute()
+ else if(!myTurn())compute()
 }
-function startGame(){
+function startGame(two=duo){
+ duo=two
+ drag?.g?.remove();drag=null;$('toast').hidden=true
  stop();modal.close();game.reset();historyList=[];clearPick();over='';times={w:0,b:0};tick=0
- human=color==='r'?(Math.random()<.5?'w':'b'):color;level=next;flip=human==='b';settings();render();if(flip)compute()
+ human=color==='r'?(Math.random()<.5?'w':'b'):color;level=next;flip=!duo&&human==='b';settings();render();if(!myTurn())compute()
 }
-$('start').onclick=()=>historyList.length&&!over?show('<h2>开始新对局？</h2><p>当前对局和走棋记录将清空。</p><button class="primary" onclick="startGame()">开始新对局</button><button style="width:100%" onclick="modal.close()">继续当前对局</button>'):startGame()
-$('undo').onclick=()=>{stop();do{game.undo();historyList.pop()}while(historyList.length&&game.turn()!==human);clearPick();over='';tick=historyList.length?Date.now():0;render()}
+function requestGame(two){
+ if(!historyList.length||over){startGame(two);return}
+ let target=two?'双人':'人机'
+ show('<h2>开始新的'+target+'对局？</h2><p>当前棋局和走棋记录将清空。</p><button class="primary" onclick="startGame('+two+')">开始'+target+'对局</button><button style="width:100%" onclick="modal.close()">继续当前对局</button>')
+}
+$('aiMode').onclick=()=>{if(duo)requestGame(false)}
+$('twoMode').onclick=()=>{if(!duo)requestGame(true)}
+$('start').onclick=()=>requestGame(duo)
+$('undo').onclick=()=>{stop();do{game.undo();historyList.pop()}while(historyList.length&&!myTurn());clearPick();over='';tick=historyList.length?Date.now():0;render()}
 $('hint').onclick=()=>{clearPick();draw();compute(true)}
 $('flip').onclick=()=>{flip=!flip;players();draw()}
 function pick(s){
- if(!s||over||game.turn()!==human)return
+ if(!s||over||!myTurn())return
  let m=legal.find(m=>m.to===s||castleRook(m)===s)
  if(m){
- if(m.promotion){let from=sel;show('<h2>选择升变棋子</h2><br>'+['q','r','b','n'].map(t=>'<button onclick="modal.close();move({from:\''+from+'\',to:\''+s+'\',promotion:\''+t+'\'})">'+piece(t,human==='w')+'</button>').join(''));return}
+ if(m.promotion){let from=sel;show('<h2>选择升变棋子</h2><br>'+['q','r','b','n'].map(t=>'<button onclick="modal.close();move({from:\''+from+'\',to:\''+s+'\',promotion:\''+t+'\'})">'+piece(t,game.turn()==='w')+'</button>').join(''),duo&&game.turn()===topColor());return}
  move(m);return}
- if(sel&&game.get(sel)?.type==='k'&&sel==='e'+(human==='w'?'1':'8')&&s[1]===sel[1]&&('cg'.includes(s[0])&&!game.get(s)||'ah'.includes(s[0])&&game.get(s)?.type==='r'&&game.get(s).color===human)){
+ if(sel&&game.get(sel)?.type==='k'&&sel==='e'+(game.turn()==='w'?'1':'8')&&s[1]===sel[1]&&('cg'.includes(s[0])&&!game.get(s)||'ah'.includes(s[0])&&game.get(s)?.type==='r'&&game.get(s).color===game.turn())){
  let right='gh'.includes(s[0])?'K':'Q',rights=game.fen().split(' ')[2]
  let blocked=(right==='K'?'fg':'bcd').split('').some(f=>game.get(f+s[1]))
- toast(!rights.includes(human==='w'?right:right.toLowerCase())?'此侧已失去易位权':game.in_check()?'被将军时不能易位':blocked?'王和车之间还有棋子':'王不能经过或落在受攻击的格子')
+ toast(!rights.includes(game.turn()==='w'?right:right.toLowerCase())?'此侧已失去易位权':game.in_check()?'被将军时不能易位':blocked?'王和车之间还有棋子':'王不能经过或落在受攻击的格子')
  }
- let select=s!==sel&&game.get(s)?.color===human;clearPick()
+ let select=s!==sel&&game.get(s)?.color===game.turn();clearPick()
  if(select){sel=s;legal=game.moves({square:s,verbose:true})}draw()
 }
 board.onpointerdown=e=>{
- if(e.button!==0||over||game.turn()!==human||drag)return
+ if(e.button!==0||over||!myTurn()||drag)return
  let el=e.target.closest('.sq'),s=el?.dataset.s;if(!s)return
- if(game.get(s)?.color!==human||legal.some(m=>castleRook(m)===s)){pick(s);return}
+ if(game.get(s)?.color!==game.turn()||legal.some(m=>castleRook(m)===s)){pick(s);return}
  drag={s,x:e.clientX,y:e.clientY,el,prev:sel===s,id:e.pointerId}
  board.setPointerCapture(e.pointerId);if(!drag.prev)pick(s)
 }
 board.onpointermove=e=>{
  if(!drag||drag.id!==e.pointerId)return
  if(!drag.g&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
- let g=drag.g=document.createElement('div');g.id='ghost';g.style.width=g.style.height=drag.el.offsetWidth+'px';g.innerHTML=drag.el.querySelector('svg').outerHTML;document.body.append(g);drag.el.querySelector('svg').style.opacity='.25'}
+ let g=drag.g=document.createElement('div');g.id='ghost';g.className=drag.el.classList.contains('away')?'away':'';g.style.width=g.style.height=drag.el.offsetWidth+'px';g.innerHTML=drag.el.querySelector('svg').outerHTML;document.body.append(g);drag.el.querySelector('svg').style.opacity='.25'}
  if(drag.g){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}
 }
 board.onpointerup=board.onpointercancel=e=>{
