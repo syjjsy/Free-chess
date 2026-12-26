@@ -62,17 +62,101 @@ header .divider{display:none}.duo main{width:min(96vw,580px,max(280px,100svh - 1
 .duo #moves{height:38px}.duo .log h2{padding:6px 16px}.duo .tools{order:-1;border-top:0;border-bottom:1px solid var(--line)}
 }
 @media(max-width:360px){.brand{letter-spacing:0}.brand i{display:none}#mode button{padding:0 7px}}
+ .playerInfo{flex:1;min-width:0}
+.playerInfo>div:first-child{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.playerInfo .badge{margin:0}
+.playerInfo small{margin:0;font-size:12px}
+.playerInfo .turn{margin-left:auto}
+.taken,.taken span{display:flex;align-items:center}
+.taken{height:24px;gap:6px;margin-top:2px;font-size:12px;color:var(--muted);white-space:nowrap}
+.taken span{font:600 12px Arial;color:var(--ink)}
+.taken svg{width:23px;height:23px}
+.taken .fresh{background:#ffe1df;border-radius:6px}
+.sq .lost{position:absolute;right:2%;top:2%;width:40%;aspect-ratio:1;z-index:3;background:#fff3ef;border:1.5px solid #d63740;border-radius:50%;box-shadow:0 1px 3px #5d222535;display:grid;place-items:center;pointer-events:none}
+.sq .lost svg{width:90%;height:90%;filter:none;transform:none}
+.sq .lost.reverse{transform:rotate(180deg)}
+.sq .lost:after{content:"";position:absolute;width:34%;height:34%;right:-6%;bottom:-5%;border-radius:50%;background:linear-gradient(white,white) center/65% 24% no-repeat #cc2535}
+@media(max-width:800px){
+.player,.duo .player{height:56px;gap:7px}
+.playerInfo>div:first-child{gap:5px}
+.taken{height:20px;font-size:11px;gap:4px}
+.taken svg{width:19px;height:19px}.taken span{font-size:11px}
+}
+@media(max-width:390px){
+.player .avatar{display:none}.playerInfo .turn,.playerInfo small,.playerInfo .badge{font-size:11px}
+.playerInfo .badge{padding:3px 4px}.clock{gap:4px;padding:7px 5px}
+.taken{gap:2px}.taken svg{width:18px;height:18px}
+}
 </style>
-<header><div class="brand"><i id="logo"></i>弈境<small>CHESS</small></div><div id="mode" class="row" role="group" aria-label="对局模式"><button id="aiMode">人机</button><button id="twoMode">双人对弈</button></div><div class="row"><button id="sound" title="开关音效"></button><button id="theme" title="切换配色" data-i="palette"></button><i class="divider"></i><button class="help" id="help" data-i="help"><span>帮助</span></button></div></header>
+<style>
+#linkBox{width:min(94vw,410px);max-height:94dvh;padding:20px;overflow:auto}
+#linkBox h2{justify-content:space-between}
+#linkBox p,#nearPanel p{font-size:13px;line-height:1.65;color:var(--muted);margin:10px 0}
+#linkBox button,#nearPanel button{font-size:14px}
+#linkBox .primary{margin-top:8px}
+#linkBox .action,#nearPanel .action{width:100%;background:var(--pale);color:var(--blue);margin-top:8px;min-height:40px}
+#linkBox .row>button,#nearPanel .row>button{flex:1}
+#linkBox textarea{display:block;width:100%;font:13px monospace;resize:vertical;border:1px solid var(--line);border-radius:8px;padding:8px;background:#f6f8fc;color:var(--ink)}
+#linkBox summary{font-size:13px;color:var(--blue);cursor:pointer;margin:8px 0}
+#linkBox canvas,#linkBox video{display:block;width:min(100%,44vh);margin:8px auto;aspect-ratio:1;object-fit:cover;border-radius:12px;outline:1px solid var(--line)}
+#linkBox canvas{image-rendering:pixelated}
+#netNote{color:#ac422b;font-size:13px;overflow-wrap:anywhere}
+#netState{font-size:13px;color:var(--blue);margin-left:auto}
+.net #start svg,.net #hint{display:none}
+.net .log{order:0}
+.net #nearPanel h2{font-size:16px}
+#nearPanel .danger{color:#a53939}
+@media(max-width:800px){
+ #mode button{padding:0 7px;font-size:13px}
+ .brand i{display:none}#mode{margin-left:7px}
+ .net #nearPanel p{display:none}
+ .net aside>.card:first-child{padding:12px 16px}
+ .net #start{margin-top:8px;min-height:36px}
+}
+@media(max-width:390px){header .brand{display:none}#mode{margin:0}}
+@media(max-width:345px){#mode button{padding:0 4px;font-size:12px}header button,header .help{width:28px}}
+</style>
+<dialog id="linkBox" aria-label="附近联机"><h2><span id="netTitle"></span><button aria-label="取消配对" onclick="cancelPair()">✕</button></h2><div id="netBody"></div><div role="status" id="netNote"></div></dialog>
+<header><div class="brand"><i id="logo"></i>弈境<small>CHESS</small></div><div id="mode" class="row" role="group" aria-label="对局模式"><button id="aiMode">人机</button><button id="twoMode">双人对弈</button><button id="nearMode">附近联机</button></div><div class="row"><button id="sound" title="开关音效"></button><button id="theme" title="切换配色" data-i="palette"></button><i class="divider"></i><button class="help" id="help" data-i="help"><span>帮助</span></button></div></header>
 <main><section><div class="player" id="topP"></div><div id="board" aria-label="国际象棋棋盘"></div><div class="player" id="bottomP"></div></section>
 <aside><div class="card"><div id="solo"><h2 data-i="sliders">对局设置<button class="push" id="levels">全部等级 ›</button></h2>
 <div class="land"><svg viewBox="0 0 290 104" preserveAspectRatio="none"><circle cx="240" cy="33" r="21" fill="white"/><g fill="currentColor"><path opacity=".13" d="M50 104L137 54 153 60 202 22 250 66 290 35V104Z"/><path opacity=".32" d="M93 104L154 67 166 70 202 22 193 50 214 44 240 73 290 44V104Z"/><path opacity=".48" d="M135 104L200 63 215 70 247 43 290 79V104Z"/><path opacity=".69" d="M155 104Q217 82 237 83L290 60V104Z"/><path d="M196 104L290 80V104Z"/><path id="pine" d="M0 0l-4 10h2l-5 9h3l-5 10H9L4 19h3l-5-9h2Z" transform="translate(266 57)"/><use href="#pine" x="14" y="-5"/><use href="#pine" x="-23" y="13"/><use href="#pine" x="-14" y="9"/></g></svg><small id="level"></small><strong id="rank"></strong><small id="style"></small></div>
 <div id="scale"></div><div class="ends"><span>入门</span><span>进阶</span><span>高手</span></div>
 <div class="label">选择执子</div><div class="segment" id="colors"><button data-c="w"><i class="stone"></i>白方</button><button data-c="b"><i class="stone black"></i>黑方</button><button data-c="r"><i class="stone rand"></i>随机</button></div></div>
 <div id="pair" hidden><h2 data-i="user">双人同屏</h2><div class="row"><span><i class="stone"></i>白方</span><strong id="who" aria-live="polite"></strong><span><i class="stone black"></i>黑方</span></div><p>将手机平放，两人对坐，各自的棋子朝向自己。白方先行，双方轮流落子。翻转可交换座位。</p></div>
+<div id="nearPanel" hidden><h2 data-i="user">附近联机<span id="netState"></span></h2><p>双方各自走棋。请保持页面打开，悔棋需要对方同意。</p><div class="row"><button class="action" id="drawBtn" onclick="askNet('draw')">求和</button><button class="action danger" id="giveUp">认输</button></div></div>
 <button id="start" class="primary" data-i="plus">新对局</button></div>
 <div class="card log"><h2 data-i="list">走棋记录<span class="push" id="count"></span></h2><div id="moves"></div><div class="tools"><button id="undo" data-i="undo">悔棋</button><button id="hint" data-i="bulb">提示</button><button id="flip" data-i="flip">翻转</button></div></div></aside></main>
 <dialog id="modal"></dialog><div id="toast" hidden></div>
+<script>
+(()=>{/* qr 0.7.2 · minimized
+The MIT License (MIT)
+
+Copyright (c) 2023 Paul Miller (https://paulmillr.com)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the “Software”), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.*/
+/*!
+ * Copyright (c) 2023 Paul Miller (paulmillr.com)
+ * SPDX-License-Identifier: MIT OR Apache-2.0
+ */
+const t=(()=>{const t=[];for(let e=1;e<=40;e++){let r=(16*e+128)*e+64;if(e>=2){const t=Math.floor(e/7)+2;r-=(25*t-10)*t-55,e>=7&&(r-=36)}t.push(r>>>3)}return t})(),e=["low","medium","quartile","high"],r={low:[7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],medium:[10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],quartile:[13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],high:[17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]},i={low:[1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],medium:[1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],quartile:[1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],high:[1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]},n={low:1,medium:0,quartile:3,high:2},o="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ $%*+-./:";function s(t,e){const r=n[t]<<3|e;let i=r;for(let t=0;t<10;t++)i=i<<1^1335*(i>>9);return 21522^(r<<10|i)}function a(t){let e=t;for(let t=0;t<12;t++)e=e<<1^7973*(e>>11);return t<<12|e}const c={numeric:1,alphanumeric:2,byte:4},l={numeric:[10,12,14],alphanumeric:[9,11,13],byte:[8,16,16]},f=(()=>{const t=new Uint8Array(510),e=new Uint8Array(256);for(let r=0,i=1;r<255;r++)t[r]=t[r+255]=i,e[i]=r,i<<=1,256&i&&(i^=285);return{exp:t,log:e}})();const h=[];function d(t){let e=h[t];if(void 0!==e)return e;const r=function(t){const{exp:e,log:r}=f,i=new Uint8Array(t);i[t-1]=1;for(let n=0,o=1;n<t;n++){for(let n=0;n<t;n++){const s=i[n];i[n]=(s?e[r[s]+r[o]]:0)^(n+1<t?i[n+1]:0)}o=e[r[o]+1]}return i}(t),{exp:i,log:n}=f,o=t+3>>>2,s=new Int32Array(256*o);for(let e=1;e<256;e++){const a=n[e];for(let c=0;c<t;c++){const t=r[c];t&&(s[e*o+(c>>>2)]|=i[n[t]+a]<<8*(3&c))}}return h[t]={gen:r,mul32:s}}const u=new Int32Array(8);function m(t,e,r){const i=e.length,n=r.length>>>8,o=n-1,s=u.fill(0,0,n);for(let e=0;e<t.length;e++){let i=s[0];const a=(t[e]^255&i)*n;for(let t=0;t<o;t++){const e=s[t+1];s[t]=(i>>>8|e<<24)^r[a+t],i=e}s[o]=i>>>8^r[a+o]}const a=new Uint8Array(i);for(let t=0;t<i;t++)a[t]=s[t>>>2]>>>8*(3&t);return a}function p(e,n){const o=t[e-1],s=r[n][e-1],a=i[n][e-1];return{words:s,numBlocks:a,shortBlocks:a-o%a,blockLen:Math.floor(o/a)-s,capacity:8*(o-s*a)}}const y=t=>{throw new Error(t)};function w(t){if("number"!=typeof t)throw new TypeError('"ver" expected number, got type='+typeof t);if(!Number.isSafeInteger(t))throw new RangeError(`"ver" expected safe integer, got ${t}`);if(t<1||t>40)throw new RangeError(`Invalid version=${t}. Expected number [1..40]`);return t}const g=(()=>{const t=new Int8Array(128).fill(-1);for(let e=0;e<45;e++)t[o.charCodeAt(e)]=e;return t})();function b(t,e){const r=t%2,i=e%2,n=t%3,o=n*(e%3)%3,s=r&i;let a=0;return r===i&&(a|=1),0===i&&(a|=2),0===n&&(a|=4),(t+e)%3==0&&(a|=8),(Math.floor(e/2)+Math.floor(t/3))%2==0&&(a|=16),s+o===0&&(a|=32),(s+o)%2==0&&(a|=64),((r^i)+o)%2==0&&(a|=128),a}const x=(()=>{const t=new Uint8Array(72);for(let e=0;e<12;e++)for(let r=0;r<6;r++)t[6*e+r]=b(r,e);return t})();function v(t,e){return x[e%12*6+t%6]}const M=(()=>{const t=new Uint8Array(65536);for(let e=1;e<t.length;e++)t[e]=t[e>>>1]+(1&e);return t})(),A=t=>M[65535&t]+M[t>>>16],k=new Int32Array(32);function $(t){const e=[1431655765,858993459,252645135,16711935,65535];for(let r=0;r<5;r++){const i=e[r],n=1<<r;for(let e=0;e<32;e+=n<<1)for(let r=0;r<n;r++){const o=t[e+r],s=t[e+r+n],a=(o>>>n^s)&i;t[e+r]=o^a<<n,t[e+r+n]=s^a}}}const E=t=>{const e=t+31>>>5;return{size:t,words:e,v:new Int32Array(e*t)}},I=(t,e,r,i)=>{const n=r*t.words+(e>>>5),o=1<<(31&e);t.v[n]=i?t.v[n]|o:t.v[n]&~o};function C(t,e){const{size:r,words:i,v:n}=t,o=k;for(let t=0;t<r;t+=32)for(let s=0;s<i;s++){const a=Math.min(32,r-t);for(let e=0;e<a;e++)o[e]=n[(t+e)*i+s];o.fill(0,a),$(o);for(let i=0,n=32*s;i<32&&n<r;i++,n++)e.v[n*e.words+(t>>>5)]=o[i]}}function O(t){const{size:e,words:r,v:i}=t,n=31&e?~(-1<<(31&e)):-1;let o=0;for(let t=0;t<r;t++){const s=t===r-1?n:-1;let a=i[3*r+t],c=-1,l=i[t]^i[r+t],f=i[r+t]^i[2*r+t],h=i[2*r+t]^a;for(let n=0,d=4*r+t;n<=e-5;n++,d+=r){const t=i[d],e=a^t,r=~(l|f|h|e)&s;r&&(o+=A(r)+2*A(r&c)),c=l,l=f,f=h,h=e,a=t}}return o}function S(t){const{size:e,words:r,v:i}=t,n=31&e?~(-1<<(31&e)):-1;let o=0;for(let t=0;t<r;t++){const s=t===r-1?n:-1;let a=t,c=i[a],l=i[a+=r],f=i[a+=r],h=i[a+=r],d=i[a+=r],u=i[a+=r],m=i[a+=r],p=i[a+=r],y=i[a+=r],w=i[a+=r];for(let t=0;t<=e-11;t++){const t=i[a+=r],e=s&~(c|l|f|h)&d&~u&m&p&y&~w&t;o+=A(s&c&~l&f&h&d&~u&m&~(p|y|w|t))+A(e),c=l,l=f,f=h,h=d,d=u,u=m,m=p,p=y,y=w,w=t}}return o}function U(t,e,r=1/0){const{size:i,words:n,v:o}=t,s=O(t)+O(e);if(s>=r)return s;const a=~(-1<<i-32*(n-1)-1);let c=0,l=0;for(let t=0;t<i;t++)for(let e=0;e<n;e++){const r=o[t*n+e];if(l+=A(r),t===i-1)continue;const s=o[(t+1)*n+e];let f=(r^~s)&(r^~(r>>>1|(e+1<n?o[t*n+e+1]:0)<<31))&(s^~(s>>>1|(e+1<n?o[(t+1)*n+e+1]:0)<<31));e===n-1&&(f&=a),c+=A(f)}const f=i*i,h=s+3*c+10*Math.ceil(Math.max(0,Math.abs(100*l-50*f)-5*f)/(5*f));return h>=r?h:h+40*(S(t)+S(e))}let z;function L(t){const e=21+4*(t-1),r=E(e),i=new Uint8Array(e*e),n=(t,n,o)=>{I(r,t,n,o),i[n*e+t]=1};for(const[t,r]of[[0,0],[e-7,0],[0,e-7]])for(let i=-1;i<8;i++)for(let o=-1;o<8;o++){const s=t+o,a=r+i;if(s<0||a<0||s>=e||a>=e)continue;n(s,a,o>=0&&o<7&&i>=0&&i<7&&(0===o||6===o||0===i||6===i||o>1&&o<5&&i>1&&i<5)?1:0)}const o=function(t){if(1===(t=w(t)))return[];const e=21+4*(t-1)-7,r=Math.ceil((e-6)/28);let i=Math.floor((e-6)/r);i%2?i+=1:(e-6)%r*2>=r&&(i+=2);const n=[6];for(let t=1;t<r;t++)n.push(e-(r-t)*i);return n.push(e),n}(t);for(const t of o)for(const r of o)if(!i[t*e+r])for(let e=-2;e<=2;e++)for(let i=-2;i<=2;i++){n(r+i,t+e,1!==Math.max(Math.abs(i),Math.abs(e))?1:0)}for(let t=0;t<e;t++)i[6*e+t]||n(t,6,t%2==0?1:0),i[t*e+6]||n(6,t,t%2==0?1:0);for(let t=0;t<9;t++)6!==t&&(n(8,t,0),n(t,8,0)),t<8&&(n(e-1-t,8,0),n(8,e-1-t,0));if(t>=7)for(let t=0;t<18;t++){const r=e-11+t%3,i=t/3|0;n(r,i,0),n(i,r,0)}const s=[];for(let t=0;t<8;t++)s.push(E(e));const a=new Uint16Array(e*e);let c=0;for(let t=e-1,n=-1,o=e-1;t>0;t-=2,n=-n)for(6===t&&(t=5);;o+=n){for(let n=0;n<2;n++){const l=t-n;if(i[o*e+l])continue;const f=o*r.words+(l>>>5);a[c++]=f<<5|31&l;for(let t=0,e=v(l,o);e;t++,e>>=1)1&e&&(s[t].v[f]|=1<<(31&l))}if(o+n<0||o+n>=e)break}const l=new Int32Array(c>>>1);for(let t=0;t+1<c;t+=2){const e=a[t],r=a[t+1];e>>>5==r>>>5&&(31&e)==1+(31&r)&&(l[t>>>1]=e>>>5<<6|(31&r)<<1|1)}const f=s.map((t=>{const r=E(e);return C(t,r),r.v}));return{ver:t,tpl:r.v,pos:a.slice(0,c),pair:l,planes:s.map((t=>t.v)),planesT:f,work:[E(e),E(e),E(e),E(e)]}}function P(t,e,r,i,n=!1){void 0!==z&&z.ver===t||(z=L(t));const{tpl:o,pos:c,pair:l,planes:f,planesT:h,work:d}=z,[u,m,p,y]=d;u.v.set(o);const w=Math.min(8*r.length,c.length);for(let t=0;t<w;t+=2){const e=r[t>>>3]>>>6-(7&t)&3;if(0===e)continue;const i=l[t>>>1];if(1&i)u.v[i>>>6]|=e<<(i>>>1&31);else{if(2&e){const e=c[t];u.v[e>>>5]|=1<<(31&e)}if(1&e){const e=c[t+1];u.v[e>>>5]|=1<<(31&e)}}}let g=i;if(void 0===g){C(u,m);let t=1/0;for(let e=0;e<8;e++){const r=f[e],i=h[e];for(let t=0;t<p.v.length;t++)p.v[t]=u.v[t]^r[t],y.v[t]=m.v[t]^i[t];const n=U(p,y,t);n<t&&(t=n,g=e)}}const b=f[g];for(let t=0;t<u.v.length;t++)u.v[t]^=b[t];return n||function(t,e,r,i){const n=t.size,o=s(r,i);for(let e=0;e<15;e++){const r=o>>e&1;e<6?I(t,8,e,r):e<8?I(t,8,e+1,r):I(t,8===e?7:14-e,8,r),e<8?I(t,n-1-e,8,r):I(t,8,n-15+e,r)}if(I(t,8,n-8,1),e>=7){const r=a(e);for(let e=0;e<18;e++){const i=r>>e&1,o=n-11+e%3,s=e/3|0;I(t,o,s,i),I(t,s,o,i)}}}(u,t,e,g),u}const j=(t,e)=>{if("number"!=typeof t)throw new TypeError(`"${e}" expected number, got type=${typeof t}`);if(!Number.isSafeInteger(t))throw new RangeError(`"${e}" expected safe integer, got ${t}`);return t},R=(t,e)=>{if("string"!=typeof t)throw new TypeError(`"${e}" expected string, got type=${typeof t}`);return t};const W=(t,e,r)=>t.map[e]>=0&&t.map[r]>=0&&1===((t,e,r)=>t.v[r*t.words+(e>>>5)]>>>(31&e)&1)(t.m,t.map[e],t.map[r]),T=[10,27],B=String.fromCharCode(T[0]);const D=["█","▀","▄"," "],F=(()=>{const t=[];for(let e=0;e<256;e++)t.push(D[e>>6]+D[e>>4&3]+D[e>>2&3]+D[3&e]);return t})();const H=t=>t<10?1:t<100?2:t<1e3?3:t<1e4?4:String(t).length,N=t=>t<0?1+H(-t):H(t);let Q;function q(t){const e=t.W,r=e*e,i=126,n=Math.floor(r/i),o=r%i,s=new Uint8Array(408+128*n+2+o+4);let a=0;const c=t=>{s[a++]=255&t,s[a++]=t>>>8};for(const t of[71,73,70,56,55,97])s[a++]=t;c(e),c(e),s[a++]=246,a+=2,s[a++]=255,s[a++]=255,s[a++]=255,a+=381,s[a++]=44,a+=4,c(e),c(e),s[a++]=0,s[a++]=7;const{m:l,map:f}=t,{words:h,v:d}=l,u=new Uint8Array(e),m=s.length-4-r;let p=-2;for(let t=0,r=m;t<e;t++,r+=e){const i=f[t];if(i!==p&&(p=i,u.fill(0),i>=0)){const t=i*h;for(let r=0;r<e;r++){const e=f[r];e>=0&&(u[r]=d[t+(e>>>5)]>>>(31&e)&1)}}s.set(u,r)}for(let t=0,e=m;t<r;t+=i,e+=i){const n=r-t<i?r-t:i;s[a++]=n+1,s[a++]=128,s.copyWithin(a,e,e+n),a+=n}return 0===o&&(s[a++]=1,s[a++]=128),s[a++]=1,s[a++]=129,s[a++]=0,s[a++]=59,s}function G(t,r="raw",i={}){if(R(t,"text"),R(r,"output"),"object"!=typeof i||null===i||Array.isArray(i))throw new TypeError('"opts" expected object, got type='+typeof i);let n=i.version;void 0!==n&&(n=w(n));const s=void 0!==i.ecc?i.ecc:"medium";e.includes(s)||y(`invalid ecc=${s}`);const a=void 0!==i.encoding?i.encoding:function(t){let e="numeric";for(let r=0;r<t.length;r++){const i=g[t.charCodeAt(r)];if(!(i>=0))return"byte";i>9&&(e="alphanumeric")}return e}(t);if(l[a]||y(`invalid encoding=${a}`),"byte"!==a){const e="numeric"===a?10:45;for(let r=0;r<t.length;r++){const i=g[t.charCodeAt(r)];if(!(i>=0&&i<e)){const i=String.fromCodePoint(t.codePointAt(r));y(`Unknown letter: "${i}". Allowed: ${o.slice(0,e)}`)}}}void 0!==i.mask&&(j(i.mask,"opts.mask")<0||i.mask>7)&&y(`invalid mask=${i.mask}`);const f=i.textEncoder;if("byte"===a&&void 0===f){const e=function(t,e){const r=l.byte[Math.floor((t+7)/17)];return Math.min((1<<r)-1,Math.floor((p(t,e).capacity-4-r)/8))}(void 0===n?40:n,s);(t.length>e||function(t){let e=0;for(let r=0;r<t.length;r++){const i=t.charCodeAt(r);if(i<128)e++;else if(i<2048)e+=2;else if(i<55296||i>57343)e+=3;else if(i<=56319&&r+1<t.length){const i=t.charCodeAt(r+1);i>=56320&&i<=57343?(e+=4,r++):e+=3}else e+=3}return e}(t)>e)&&y("Capacity overflow")}const h="byte"===a?(void 0!==f?f:t=>(new TextEncoder).encode(t))(t):void 0;if(void 0!==h&&!((u=h)instanceof Uint8Array||ArrayBuffer.isView(u)&&"Uint8Array"===u.constructor.name&&"BYTES_PER_ELEMENT"in u&&1===u.BYTES_PER_ELEMENT))throw new TypeError('"opts.textEncoder" expected Uint8Array, got type='+typeof h);var u;const b="byte"===a?h.length:t.length,x="numeric"===a?10*Math.floor(b/3)+[0,4,7][b%3]:"alphanumeric"===a?11*Math.floor(b/2)+b%2*6:8*b;if(void 0===n){for(n=1;n<=40;n++){const t=l[a][Math.floor((n+7)/17)];if(b<1<<t&&4+t+x<=p(n,s).capacity)break}n>40&&y("Capacity overflow")}else{const t=l[a][Math.floor((n+7)/17)];(b>=1<<t||4+t+x>p(n,s).capacity)&&y("Capacity overflow")}const v=function(t,e,r,i,n){const o=p(t,e),s=l[i][Math.floor((t+7)/17)],a="byte"===i?n.length:r.length;a>=1<<s&&y("Capacity overflow");const f=new Uint8Array(o.capacity>>>3);let h=0,u=0,w=0;const b=(t,e)=>{for(h=h<<e|t,u+=e;u>=8;)f[w++]=h>>>(u-=8)&255};if(b(c[i],4),b(a,s),"numeric"===i)for(let t=0;t<a;t+=3){const e=Math.min(3,a-t);b(Number(r.slice(t,t+e)),[0,4,7,10][e])}else if("alphanumeric"===i){for(let t=0;t+1<a;t+=2)b(45*g[r.charCodeAt(t)]+g[r.charCodeAt(t+1)],11);1&a&&b(g[r.charCodeAt(a-1)],6)}else for(let t=0;t<n.length;t++)b(n[t],8);let x=8*w+u;x>o.capacity&&y("Capacity overflow"),u&&(f[w]=h<<8-u&255),x+=Math.min(4,o.capacity-x),7&x&&(x+=8-(7&x));for(let t=x>>>3,e=0;t<f.length;t++,e^=1)f[t]=e?17:236;const{words:v,numBlocks:M,shortBlocks:A,blockLen:k}=o,$=d(v),E=[],I=[];for(let t=0,e=0;t<M;t++){const r=k+(t<A?0:1);E.push(f.subarray(e,e+r)),I.push(m(E[t],$.gen,$.mul32)),e+=r}const C=new Uint8Array(f.length+v*M);let O=0;for(let t=0;t<=k;t++)for(const e of E)t<e.length&&(C[O++]=e[t]);for(let t=0;t<v;t++)for(const e of I)C[O++]=e[t];return C}(n,s,t,a,h),M=P(n,s,v,i.mask),A=void 0===i.border?2:j(i.border,"opts.border");if(A<=0)throw new RangeError(`invalid border=${A}`);const k=void 0===i.scale?1:j(i.scale,"opts.scale");if(k<=0||k>1024)throw new RangeError(`invalid scale factor: ${k}`);const $=(M.size+2*A)*k,E="ascii"===r||"gif"===r||"data-url"===r?4096:1024;if($>E)throw new RangeError(`invalid opts: output is ${$}x${$} (max ${E}), reduce border/scale`);const I=new Int32Array($);for(let t=0;t<$;t++){const e=Math.floor(t/k)-A;I[t]=e>=0&&e<M.size?e:-1}const C={m:M,W:$,map:I};return"raw"===r?function(t){const{m:e,W:r,map:i}=t,n=new Array(r),{words:o,v:s}=e;for(let t=0;t<r;t++){const e=i[t],a=new Array(r);if(e<0)for(let t=0;t<r;t++)a[t]=!1;else{const t=e*o;for(let e=0;e<r;e++){const r=i[e];a[e]=r>=0&&1==(s[t+(r>>>5)]>>>(31&r)&1)}}n[t]=a}return n}(C):"ascii"===r?function(t){const{m:e,W:r,map:i}=t,{words:n,v:o}=e;let s="";for(let t=0;t<r;t+=2){const e=i[t],a=t+1<r?i[t+1]:-2,c=e*n,l=a*n;let f=0,h=0;for(let t=0;t<r;t++){const r=i[t];let n=-2===a?1:0;r>=0&&(e>=0&&o[c+(r>>>5)]>>>(31&r)&1&&(n|=2),a>=0&&o[l+(r>>>5)]>>>(31&r)&1&&(n|=1)),f=f<<2|n,4==++h&&(s+=F[f],f=0,h=0)}for(let t=0;t<h;t++)s+=D[f>>2*(h-1-t)&3];s+=B}return s}(C):"term"===r?function(t){const e=t.W,r=String.fromCharCode(T[1]),i=r+"[0m";let n="";for(let o=0;o<e;o++){for(let s=0;s<e;s++)n+=W(t,s,o)?`${r}[40m  ${i}`:`${r}[1;47m  ${i}`;n+=B}return n}(C):"svg"===r?function(t,e){const{m:r,W:i,map:n}=t,{words:o,v:s}=r;void 0!==Q&&Q.W===i||(Q={W:i,cmds:new Array(4*i)});const a=Q.cmds;let c=`<svg viewBox="0 0 ${i} ${i}" xmlns="http://www.w3.org/2000/svg">`,l="",f=0,h=0,d=!1;for(let t=0;t<i;t++){const r=n[t];if(r<0)continue;const u=r*o;for(let r=0;r<i;r++){const o=n[r];if(o<0||!(s[u+(o>>>5)]>>>(31&o)&1))continue;if(!e){c+=`<rect x="${r}" y="${t}" width="1" height="1" />`;continue}const m=r-f,p=t-h;let y;if(d&&r>=10&&p<=1&&N(m)+1<=H(r)+H(t)){const t=(2*p+1)*i+m;y=a[t],void 0===y&&(y=a[t]=`m${m} ${p}h1v1h-1Z`)}else{let e;e=d&&N(m)+N(p)<=H(r)+H(t)?`m${m} ${p}`:`M${r} ${t}`,y=`${e}h1v1${r<10?`H${r}`:"h-1"}Z`}l+=y,f=r,h=t,d=!0}}return e&&(c+=`<path d="${l}"/>`),c+"</svg>"}(C,void 0===i.optimize||i.optimize):"gif"===r?q(C):"data-url"===r?function(t){const e=t;let r;if("function"==typeof e.toBase64)r=e.toBase64();else{let t="";for(let r=0;r<e.length;r+=8192)t+=String.fromCharCode(...e.subarray(r,r+8192));r=btoa(t)}return"data:image/gif;base64,"+r}(q(C)):y(`Unknown output: ${r}`)}(()=>{const n=(()=>68===new Uint8Array(new Uint32Array([287454020]).buffer)[0])(),c=(t,e,r)=>{let i=t;return void 0!==r&&(i=Math.min(i,r)),void 0!==e&&(i=Math.max(i,e)),i},{exp:l,log:h}=f,u=(t,e)=>t&&e?l[h[t]+h[e]]:0,m=t=>l[255-h[t]],p=4096,y=67108864,w=(t,e)=>{if(!Number.isSafeInteger(t.width)||!Number.isSafeInteger(t.height))throw new TypeError(`${e} expected safe integer width and height`);if(t.width<=0||t.height<=0)throw new RangeError(`${e} expected positive width and height`);if(t.width>p||t.height>p)throw new RangeError(`${e} expected width and height <= 4096, got ${t.width}x${t.height}`);return t.width*t.height};function g(t,e,r){const i=new Uint8Array(t*e*4);let n=0;for(let o=0;o<e;o++)for(let e=0;e<t;e++){const t=r(e,o)?0:255;i[n]=t,i[n+1]=t,i[n+2]=t,i[n+3]=255,n+=4}return{width:t,height:e,data:i}}const b=Object.freeze({data:Object.freeze(new Error("data")),dimension:Object.freeze(new Error("dimension")),finder:Object.freeze(new Error("finder")),format:Object.freeze(new Error("format")),alignment:Object.freeze(new Error("alignment")),rs:Object.freeze(new Error("rs")),timing:Object.freeze(new Error("timing")),version:Object.freeze(new Error("version"))}),x={1:"iso-8859-1",2:"ibm437",3:"iso-8859-1",4:"iso-8859-2",5:"iso-8859-3",6:"iso-8859-4",7:"iso-8859-5",8:"iso-8859-6",9:"iso-8859-7",10:"iso-8859-8",11:"iso-8859-9",13:"iso-8859-11",15:"iso-8859-13",16:"iso-8859-14",17:"iso-8859-15",18:"iso-8859-16",20:"shift-jis",21:"windows-1250",22:"windows-1251",23:"windows-1252",24:"windows-1256",25:"utf-16be",26:"utf-8",28:"big5",29:"gbk",30:"euc-kr"},M={};for(const[t,e]of Object.entries(x))try{M[+t]=new TextDecoder(e)}catch{M[+t]=void 0}const k=Uint8Array.of(10,12,14),$=Uint8Array.of(9,11,13),E=Uint8Array.of(8,16,16),I={create(){const t=new Uint8Array(0);let e;return e={position:0,data:new Uint8Array(0),dataLen:0,bytes:t,read:t=>{const r=e.position;if(r+t>8*e.dataLen)return-1;const i=e.data,n=r>>3,o=i[n]<<16|i[n+1]<<8|i[n+2];return e.position=r+t,o>>24-(7&r)-t&(1<<t)-1},views:[]},e},decode(t,e,r,i,n=!1){t.position=0,t.data=e,t.dataLen=r;const s=t.read,a=i<10?0:i<27?1:2;let c=26,l="";const f=n?[]:void 0;for(;t.position+4<=8*r;){const e=s(4);if(!e)break;if(7!==e)if(1===e){let t=s(k[a]);if(t<0)return b.data;for(;t>=3;t-=3){const t=s(10);if(t<0||t>=1e3)return b.data;l+=String(t).padStart(3,"0")}if(t){const e=s(2===t?7:4);if(e<0||e>=10**t)return b.data;l+=String(e).padStart(t,"0")}}else if(2===e){let t=s($[a]);if(t<0)return b.data;for(;t>=2;t-=2){const t=s(11);if(t<0||t>=2025)return b.data;l+=o[t/45|0]+o[t%45]}if(t){const t=s(6);if(t<0||t>=45)return b.data;l+=o[t]}}else{if(4!==e)return b.data;{const e=s(E[a]);if(e<0||t.position+8*e>8*r)return b.data;if(f){const t=new Uint8Array(e);for(let r=0;r<e;r++)t[r]=s(8);l&&f.push(l),f.push([t,c]),l=""}else{const i=x[c];if(!i)return b.data;t.bytes.length<r&&(t.bytes=new Uint8Array(r),t.views.length=0);const n=t.views[e]??(t.views[e]=new Uint8Array(t.bytes.buffer,0,e)),o=M[c]||new TextDecoder(i);for(let r=0;r<e;r++)t.bytes[r]=s(8);l+=o.decode(n)}}}else{const t=s(8);if(t<0)return b.data;if(128&t){const e=128==(192&t)?8:16,r=s(e);if(r<0)return b.data;c=(t&(8===e?63:31))<<e,c|=r}else c=t}}return f?(l&&f.push(l),f):l},finish(t,e){if("string"==typeof t)return t;if(!e)throw new Error("text decoder");let r="";for(const i of t)r+="string"==typeof i?i:e(i[0],i[1]);return r}},C=(t,e,r)=>(t[e]-t[r])**2+(t[e+1]-t[r+1])**2,O=(t,e)=>Math.hypot(e.x-t.x,e.y-t.y),S=(t,e)=>{const r=(e-17)/4;if(r<7)return!0;let i=0,n=0;for(let r=0;r<18;r++){const o=e-11+r%3,s=r/3|0;i|=t[s*e+o]<<r,n|=t[o*e+s]<<r}const o=a(r),s=A(o^i),c=A(o^n);return s<=3||c<=3};function U(t,e){const r=e[0],i=e[1],n=e[2],o=e[3],s=e[4],a=e[5],c=e[6],l=e[7],f=r-n+s-c,h=i-o+a-l;if(0===f&&0===h)return t[0]=n-r,t[1]=s-n,t[2]=r,t[3]=o-i,t[4]=a-o,t[5]=i,t[6]=0,t[7]=0,void(t[8]=1);const d=n-s,u=c-s,m=o-a,p=l-a,y=d*p-u*m,w=(f*p-u*h)/y,g=(d*h-f*m)/y;t[0]=n-r+w*n,t[1]=c-r+g*c,t[2]=r,t[3]=o-i+w*o,t[4]=l-i+g*l,t[5]=i,t[6]=w,t[7]=g,t[8]=1}const z={step:1,bits:8},L={step:3,bits:8},P={step:4,bits:8},j={RGB:L,RGBA:P,RGBX:P,BGRA:P,BGRX:P,I420:z,I420A:z,I422:z,I444:z,NV12:z,I420P10:{step:2,bits:10},I420P12:{step:2,bits:12}},R=t=>j[t],W=t=>{if(null===t||"object"!=typeof t||Array.isArray(t))throw new TypeError('"opts" expected object, got type='+typeof t);if(void 0!==t.format&&!R(t.format))throw new TypeError(`invalid opts.format=${t.format} (${typeof t.format})`);if(void 0!==t.effort&&t.effort!==1/0&&(!Number.isSafeInteger(t.effort)||t.effort<1))throw new TypeError(`invalid opts.effort=${t.effort} (${typeof t.effort})`);if(void 0!==t.timeLimit&&t.timeLimit!==1/0&&("number"!=typeof t.timeLimit||!Number.isFinite(t.timeLimit)||t.timeLimit<0))throw new TypeError(`invalid opts.timeLimit=${t.timeLimit} (${typeof t.timeLimit})`);if(void 0!==t.nativeLimit&&t.nativeLimit!==1/0&&("number"!=typeof t.nativeLimit||!Number.isFinite(t.nativeLimit)||t.nativeLimit<0))throw new TypeError(`invalid opts.nativeLimit=${t.nativeLimit} (${typeof t.nativeLimit})`);for(const e of["textDecoder","pointsOnDetect","imageOnResult","imageOnBitmap"])if(void 0!==t[e]&&"function"!=typeof t[e])throw new TypeError(`invalid opts.${e}=${t[e]} (${typeof t[e]})`)},T=(t,e,r,i)=>{const n=w(t,'"img"');if(i&&(t.width>i.width||t.height>i.height))throw new RangeError(`"img" expected dimensions <= ${i.width}x${i.height}, got ${t.width}x${t.height}`);const o=t.data;if(!(o instanceof Uint8Array||o instanceof Uint8ClampedArray))throw new TypeError('"img.data" expected Uint8Array or Uint8ClampedArray, got '+typeof o);const s=o;let a;if(void 0!==e){if(a=R(e),!a)throw new TypeError(`invalid opts.format=${e} (${typeof e})`);if(r){const{offset:i,stride:n}=r,o=a.step*t.width,c=i+(t.height-1)*n+o;if(!Number.isSafeInteger(i)||!Number.isSafeInteger(n)||i<0||n<o||c>s.length)throw new RangeError(`"img.data" expected valid offset/stride for format=${e}, got offset=${i}, stride=${n}, length=${s.length}`)}else{const t=a.step*n,r=a.step<=2;if(r&&s.length<t||!r&&s.length!==t)throw new RangeError(`"img.data" expected ${r?"at least ":""}${t} bytes for format=${e}, got ${s.length}`)}}else if(s.length===3*n)a=L;else{if(s.length!==4*n)throw new RangeError(`"img.data" expected ${3*n} or ${4*n} bytes without opts.format, got ${s.length}`);a=P}return a},B=(t,e,r,i,o)=>{const{step:s,bits:a}=T(r,i,o,e),{width:c,height:l,data:f}=r,h=o?.stride||c*s,d=o?.offset||0;if(f!==t||d||h!==c||1!==s)if(4!==s||!n||h!==4*c||f.byteOffset+d&3)if(3!==s||!n||h!==3*c||f.byteOffset+d&3)if(1!==s||h!==c)for(let e=0;e<l;e++){let r=d+e*h,i=e*c;if(1===s)t.set(f.subarray(r,r+c),i);else if(2===s)for(let e=0;e<c;e++)t[i++]=(f[r]|f[r+1]<<8)>>>a-8,r+=s;else for(let e=0;e<c;e++)t[i++]=f[r]+2*f[r+1]+f[r+2]>>2,r+=s}else t.set(f.subarray(d,d+c*l));else((t,e,r,i)=>{const n=new Int32Array(e.buffer,r,3*i>>2);let o=0,s=0;for(;o+3<i;o+=4,s+=3){const e=n[s],r=n[s+1],i=n[s+2];t[o]=(255&e)+(e>>>7&510)+(e>>>16&255)>>2,t[o+1]=(e>>>24)+((255&r)<<1)+(r>>>8&255)>>2,t[o+2]=(r>>>16&255)+(r>>>23&510)+(255&i)>>2,t[o+3]=(i>>>8&255)+(i>>>15&510)+(i>>>24)>>2}for(let n=r-e.byteOffset+3*o;o<i;o++,n+=3)t[o]=e[n]+2*e[n+1]+e[n+2]>>2})(t,f,f.byteOffset+d,c*l);else((t,e,r,i)=>{const n=new Int32Array(e.buffer,r,i);let o=0;for(;o+3<i;o+=4){const e=n[o],r=n[o+1],i=n[o+2],s=n[o+3];t[o]=(255&e)+(e>>>7&510)+(e>>>16&255)>>2,t[o+1]=(255&r)+(r>>>7&510)+(r>>>16&255)>>2,t[o+2]=(255&i)+(i>>>7&510)+(i>>>16&255)>>2,t[o+3]=(255&s)+(s>>>7&510)+(s>>>16&255)>>2}for(;o<i;o++){const e=n[o];t[o]=(255&e)+(e>>>7&510)+(e>>>16&255)>>2}})(t,f,f.byteOffset+d,c*l)},D=(t,e,r,i,n,o,s,a,c)=>{t[0]=e,t[1]=r,t[2]=i,t[3]=n,t[4]=o,t[5]=s,t[6]=a,t[7]=c},F=(t,e,r)=>e<0||r<0||e>=t.width||r>=t.height?-1:t.bitmap[r*t.words+(e>>>5)]>>>(31&e)&1,H=(t,e,r,i,n)=>{const o=t+e+r+i+n;if(o<7)return 0;const s=3*o;return o<14*t&&14*t<s&&o<14*e&&14*e<s&&s<14*r&&14*r<9*o&&o<14*i&&14*i<s&&o<14*n&&14*n<s?o/7:0},N=(t,e,r,i,n,o,s)=>{let a=0;if(n){if(e<0||e>=t.width)return 0;const i=t.bitmap,c=t.words,l=t.height,f=1<<(31&e),h=o?f:0;let d=r*c+(e>>>5);for(;r>=0&&r<l&&(i[d]&f)===h&&a<=s;)a++,r+=n,d+=n*c;return a}if(r<0||r>=t.height)return 0;const c=r*t.words;for(;e>=0&&e<t.width&&a<=s;){const r=31&e,n=o?~t.bitmap[c+(e>>>5)]:t.bitmap[c+(e>>>5)],s=i>0?n>>r:n<<31-r,l=i>0?Math.min(32-r,t.width-e):r+1,f=s?i>0?31-Math.clz32(s&-s):Math.clz32(s):32,h=Math.min(f,l);if(a+=h,e+=i*h,f<l)break}return Math.min(a,Math.floor(s)+1)},Q=(t,e,r,i,n,o,s,a=!1)=>{const c=+!s,l=+s;let f=N(t,e,r,-i,-n,c,1/0);const h=N(t,e+i,r+n,i,n,c,1/0),d=f+h;if(d<2)return-1;const u=N(t,e-i*f,r-n*f,-i,-n,l,o);if(u>=d)return-1;f+=u;const m=N(t,e-i*f,r-n*f,-i,-n,c,o);if(m>=d)return-1;f+=m;const p=(i?e:r)-f;let y=1+h;const w=N(t,e+i*y,r+n*y,i,n,l,o);if(w>=d)return-1;y+=w;const g=N(t,e+i*y,r+n*y,i,n,c,o);return H(m,u,d,w,g)?a?(m+u+d+w+g)/7:p+1+m+u+d/2:-1},q=(t,e,r,i=!1)=>{const n=3*e.ms;return Q(t,Math.round(e.x),Math.round(e.y),0,1,n,r,i)},V=(t,e,r)=>{const i=q(t,e,r);if(i<0)return-1;const n=3*e.ms,o=Q(t,Math.round(e.x),Math.round(i),1,0,n,r);if(o<0)return-1;const s=Math.abs(o-e.x)+Math.abs(i-e.y);return e.x=o,e.y=i,s},_=(t,e)=>{const r=V(t,e.tl,e.inverted);if(r<0)return!1;const i=V(t,e.tr,e.inverted);if(i<0)return!1;const n=V(t,e.bl,e.inverted);return n>=0&&r+i+n>0},X=(t,e,r)=>{const i=t.luma,n=n=>{const o=n?e.y:e.x,s=n?e.x:e.y,a=Math.ceil(e.ms),c=Math.round(o)-a,l=Math.round(o)+a;let f=o,h=-1/0;for(let o=c;o<=l;o++)for(let a=5;a<=15;a+=2){const c=e.ms*a/10,l=Math.round(c/2),d=Math.ceil(3.5*c);let u=0,m=0,p=0,y=0;for(let e=-d;e<=d;e++){const r=Math.abs(e/c),a=r<1.5||r>=2.5;for(let r=-l;r<=l;r++){const c=Math.round(n?s+r:o+e),l=Math.round(n?o+e:s+r);if(c<0||l<0||c>=t.width||l>=t.height)continue;const f=i[l*t.width+c];a?(u+=f,m++):(p+=f,y++)}}let w=p/y-u/m;r&&(w=-w),w>h&&(f=o,h=w)}return f};e.x=n(0),e.y=n(1)},Y=(t,e,r)=>{const i=t[6]*e+t[7]*r+t[8];return{x:(t[0]*e+t[1]*r+t[2])/i,y:(t[3]*e+t[4]*r+t[5])/i}},Z=(t,e,r)=>{const i=q(t,e,r,!0);return i<0?0:i},J=(t,e)=>{const r=Z(t,e,!1);return r?Math.sqrt(e.ms*r):0},K=(t,e,r,i)=>{const n=r.x-e.x,o=r.y-e.y,s=O(e,r);if(!s)return 0;const a=e=>{const r=Z(t,e,i);return r?Math.sqrt((n/s*e.ms)**2+(o/s*r)**2):0},c=a(e),l=a(r);return c&&l?(c+l)/2:0},tt=t=>{const e=Math.ceil(t.width/7)*Math.ceil(t.height/7),r=t.inverted.length;if(r>=e)throw new Error(`finder storage exhausted at ${t.width}x${t.height}`);const i=Math.min(e,2*r),n=new Float64Array(4*i);n.set(t.patterns);const o=new Uint8Array(i);return o.set(t.inverted),t.patterns=n,t.inverted=o,n},et=(t,e,r)=>{const i=4*e;r.x=t.patterns[i],r.y=t.patterns[i+1],r.ms=t.patterns[i+2]},rt=(t,e,r)=>{const i=t.sets,n=5*e,o=5*r;for(let t=0;t<5;t++){const e=i[n+t];i[n+t]=i[o+t],i[o+t]=e}},it=(t,e)=>{const r=t.sets;for(let i=0;;){const n=2*i+1;if(n>=e)return;const o=n+1,s=o<e&&r[5*o]>r[5*n]?o:n;if(r[5*i]>=r[5*s])return;rt(t,i,s),i=s}},nt=(t,e,r,i)=>{let n=0;for(let o=r-1;o>=0;o--)n=u(n,i)^t[e+o];return n},ot={resize(t,e,r,i,o,s){if(!n||3&r||1&i||3&t.byteOffset)for(let n=o;n<s;n++){let o=(n<<1)*r,s=n*i;for(let n=0;n<i;n++)e[s++]=t[o]+t[o+1]+t[o+r]+t[o+r+1]+2>>2,o+=2}else{const n=new Int32Array(t.buffer,t.byteOffset,r*(s<<1)>>2),a=r>>2,c=i>>1;for(let t=o;t<s;t++){const r=(t<<1)*a,o=r+a;let s=t*i;for(let t=0;t<c;t++){const i=n[r+t],a=n[o+t],c=(16711935&i)+(16711935&a)+(i>>>8&16711935)+(a>>>8&16711935);e[s]=2+(65535&c)>>2,e[s+1]=2+(c>>>16)>>2,s+=2}}}},blocks(t,e,r){const i=t.luma,n=t.blockWidth,o=t.height-8,s=t.width-8,a=t.blocks;for(let l=e;l<r;l++){const e=c(8*l,0,o);for(let r=0;r<n;r++){const o=c(8*r,0,s);let f=0,h=255,d=0,u=e*t.width+o;for(let e=0;e<8;e++){const e=i[u],r=i[u+1],n=i[u+2],o=i[u+3],s=i[u+4],a=i[u+5],c=i[u+6],l=i[u+7];f+=e+r+n+o+s+a+c+l,e<h&&(h=e),r<h&&(h=r),n<h&&(h=n),o<h&&(h=o),s<h&&(h=s),a<h&&(h=a),c<h&&(h=c),l<h&&(h=l),e>d&&(d=e),r>d&&(d=r),n>d&&(d=n),o>d&&(d=o),s>d&&(d=s),a>d&&(d=a),c>d&&(d=c),l>d&&(d=l),u+=t.width}let m=Math.floor(f/64);if(d-h<=24&&(m=h/2,l>0&&r>0)){const t=(2*a[(l-1)*n+r]+a[l*n+r-1]+a[(l-1)*n+r-1])/4;h<t&&(m=t)}a[n*l+r]=m>>>0}}},bitmap(t,e,r){const i=t.luma,n=t.blockWidth,o=t.blockHeight,s=t.height-8,a=t.width-8,l=t.blocks,f=3&t.width?void 0:t.lumaWords;for(let h=e;h<r;h++){const e=c(8*h,0,s),r=n*(c(h,2,o-3)-2);let d=l[r]+l[r+n]+l[r+2*n];d+=l[r+3*n]+l[r+4*n];let u=l[r+1]+l[r+1+n]+l[r+1+2*n];u+=l[r+1+3*n]+l[r+1+4*n];let m=l[r+2]+l[r+2+n]+l[r+2+2*n];m+=l[r+2+3*n]+l[r+2+4*n];let p=l[r+3]+l[r+3+n]+l[r+3+2*n];p+=l[r+3+3*n]+l[r+3+4*n];let y=l[r+4]+l[r+4+n]+l[r+4+2*n];y+=l[r+4+3*n]+l[r+4+4*n];let w=d+u+m+p+y;for(let o=0;o<n;o++){const s=c(8*o,0,a);if(o>2&&o<=n-3){const t=r+o+2;d=u,u=m,m=p,p=y,y=l[t]+l[t+n]+l[t+2*n],y+=l[t+3*n]+l[t+4*n],w=d+u+m+p+y}const g=w/25,b=Math.floor(g);t.cuts[h*n+o]=b;let x=e*t.width+s;const v=31&s;let M=e*t.words+(s>>>5);const A=255<<v,k=void 0!==f&&!(3&x)&&b>=0,$=b+256<<16|b+256;for(let e=0;e<8;e++){let e=0;if(k){const t=f[x>>2],r=f[1+(x>>2)],i=$-(16711935&t),n=$-(t>>>8&16711935),o=$-(16711935&r),s=$-(r>>>8&16711935);e=i>>>8&1|n>>>7&2|i>>>22&4|n>>>21&8|o>>>4&16|s>>>3&32|o>>>18&64|s>>>17&128}else for(let t=0;t<8;t++)e|=+(i[x+t]<=g)<<t;if(t.bitmap[M]=t.bitmap[M]&~A|e<<v,v>24){const r=(1<<v-24)-1;t.bitmap[M+1]=t.bitmap[M+1]&~r|e>>>32-v}x+=t.width,M+=t.words}}}},find(t,e,r){const i=t.width,n=t.words,o=t.bitmap;for(let s=e;s<r;s+=2){let e=0,r=0,a=0,c=0,l=0,f=0,h=s*n,d=o[h],u=0,m=!(1&~d);for(let n=0;n<i;){let p=0;for(;;){const t=(m?~d:d)>>u,e=Math.min(32-u,i-n),r=t?31-Math.clz32(t&-t):32,s=Math.min(r,e);if(p+=s,n+=s,u+=s,r<e||n>=i)break;d=o[++h],u=0}e=r,r=a,a=c,c=l,l=p,f++;const y=m;m=!m;t:{if((0|f)<5||a<=r||a<=c)break t;const i=!y,o=H(e,r,a,c,l);if(!o)break t;const h=(0|n)-e-r-a-c-l,d=Math.round(h+e+r+a/2),u=3*o,m=Q(t,d,0|s,0,1,u,i);if(m<0)break t;const p=Q(t,d,Math.round(m),1,0,u,i);if(p<0)break t;let w=t.patterns;const g=+i;for(let e=0;e<t.patternCount;e++){const r=4*e;if((1&t.inverted[e])!==g||Math.abs(w[r]-p)>=2*o||Math.abs(w[r+1]-m)>=2*o)continue;const i=w[r+3]+1;w[r]=(w[r]*w[r+3]+p)/i,w[r+1]=(w[r+1]*w[r+3]+m)/i,w[r+2]=(w[r+2]*w[r+3]+o)/i,w[r+3]=i;break t}const b=t.patternCount++,x=4*b;x+3>=w.length&&(w=tt(t)),w[x]=p,w[x+1]=m,w[x+2]=o,w[x+3]=1,t.inverted[b]=g}}}}},st=t=>4*Math.round((t-17)/4)+17|0,at=()=>{const t=globalThis;return"function"==typeof t.scheduler?.yield?t.scheduler.yield():new Promise((e=>t.setTimeout(e,0)))};class ct{layers;opts;width;height;luma;grid=new Uint8Array(0);tmp8=new Uint8Array(0);codewords=new Uint8Array(0);tmp32=new Uint32Array(208);tmp64=new Float64Array(282);remainder=new Int32Array(8);payload=I.create();image;input;inFlight=!1;staged=!1;resized=!1;triple={tl:{x:.1,y:.1,ms:.1},tr:{x:.1,y:.1,ms:.1},bl:{x:.1,y:.1,ms:.1},inverted:!1,tlIndex:0,trIndex:0,blIndex:0};blocked=0;effort;timeLimit;nativeLimit;retryStart=0;retries=0;points;map=new Float64Array(9);from=new Float64Array(9);to=new Float64Array(9);alignPoint={x:.1,y:.1};finePlane={d:new Uint8Array(0),cut:new Int16Array(0),W:0,H:0,bw:0,sh:0};invertedProjection=!1;decodedSize=0;beginOperation(){if(this.inFlight)throw new Error("scanner operation already in flight");this.inFlight=!0}endOperation(){this.inFlight=!1}constructor(t){W(t);const e=w(t.maxSize,'"maxSize"'),r=Object.freeze({...t.maxSize}),i=void 0===t.stride?1:t.stride;if(!Number.isSafeInteger(i)||i<1)throw new RangeError(`"stride" expected positive safe integer, got ${i}`);const o=e*i;if(!Number.isSafeInteger(o)||o>y)throw new RangeError(`input arena expected <= 67108864 bytes, got ${e}*${i}`);this.effort=void 0===t.effort?1:t.effort,this.timeLimit=void 0===t.timeLimit?1e3/60:t.timeLimit,this.nativeLimit=void 0===t.nativeLimit?1/0:t.nativeLimit,this.opts=Object.freeze({...t,effort:this.effort,maxSize:r,timeLimit:this.timeLimit}),this.width=0,this.height=0,this.luma=new Uint8Array(o),this.image={data:this.luma,height:0,width:0},this.input={data:this.luma,height:0,width:0};const s=[];let a=r.width,c=r.height;for(let t=0;t<4&&!(t&&Math.min(a,c)<64);t++){const e=Math.ceil(a/8),r=Math.ceil(c/8),i=Math.min(64,Math.ceil(a/7)*Math.ceil(c/7)),o=t?new Uint8Array(a*c):this.luma,l=new Uint8Array(e*r),f=new Int16Array(e*r),h=t?{luma:this.image,r:t}:void 0;s.push({bitmap:new Int32Array(Math.ceil(a/32)*c),blockHeight:0,blockWidth:0,blocks:l,cuts:f,height:0,luma:o,lumaWords:n?new Int32Array(o.buffer,o.byteOffset,o.length>>2):void 0,patternCount:0,patterns:new Float64Array(4*i),used:!1,width:0,words:0,plane:{d:o,cut:f,W:a,H:c,bw:Math.ceil(a/8),sh:Math.log2(8)},context:{opts:this.opts,scale:1<<t,ox:0,oy:0,fine:h},search:!1,found:!1,inverted:new Uint8Array(i),setCount:0,setCursor:0,sets:new Float64Array(1280),setsReady:!1,pickSum:-1,pickLo:0,pickHi:0}),a>>=1,c>>=1}this.layers=s}decodePayload(t,e,r){const i=I.decode(this.payload,t,e,r,!!this.opts.textDecoder);return i instanceof Error?i:I.finish(i,this.opts.textDecoder)}mapQuad(t){U(t,this.to),U(this.to,this.from),((t,e)=>{for(let r=0;r<9;r++){const i=r/3|0,n=r%3,o=(n+1)%3*3,s=(n+2)%3*3,a=(i+1)%3,c=(i+2)%3;t[r]=e[o+a]*e[s+c]-e[o+c]*e[s+a]}})(this.from,this.to),((t,e,r)=>{for(let i=0;i<9;i+=3){const n=e[i],o=e[i+1],s=e[i+2];for(let e=0;e<3;e++)t[i+e]=n*r[e]+o*r[e+3]+s*r[e+6]}})(t,t,this.from)}mapFinderQuad(t,e,r,i,n){const o=3.5;D(this.from,o,o,e-o,o,e-6.5,e-6.5,o,e-o),D(this.to,r.tl.x,r.tl.y,r.tr.x,r.tr.y,i,n,r.bl.x,r.bl.y),this.mapQuad(t)}reserve(e){this.grid.length>=e*e||(this.grid=new Uint8Array(e*e),this.tmp8=new Uint8Array(e*e),this.codewords=new Uint8Array(t[(e-17)/4-1]))}setAlignments(t){if(1===t)return 0;const e=17+4*t-7,r=Math.ceil((e-6)/28);let i=Math.floor((e-6)/r);1&i?i++:(e-6)%r*2>=r&&(i+=2);const n=this.tmp8;n[0]=6;for(let t=1;t<r;t++)n[t]=e-(r-t)*i;return n[r]=e,r+1}addImage(t,e=this.opts.format){this.beginOperation();try{B(this.luma,this.opts.maxSize,t,e),this.stage(t)}finally{this.endOperation()}}stage({width:t,height:e}){this.width=t,this.image.width=t,this.height=e,this.image.height=e;let r=t,i=e;for(let t=0;t<this.layers.length;t++){const e=this.layers[t],n=!t||Math.min(r,i)>=64;e.used=n,e.search=n&&(t>0||Math.min(r,i)<=this.nativeLimit||Math.min(r,i)<128),e.width=n?r:0,e.height=n?i:0,e.words=n?Math.ceil(r/32):0,e.blockWidth=n?Math.ceil(r/8):0,e.blockHeight=n?Math.ceil(i/8):0,e.patternCount=0,e.plane.W=e.width,e.plane.H=e.height,e.plane.bw=e.blockWidth,e.context.ox=0,e.context.oy=0,e.found=!1,e.setCount=0,e.setCursor=0,e.setsReady=!1,e.pickSum=-1,r>>=1,i>>=1}this.staged=!0,this.resized=!1,this.blocked=0,this.retryStart=0,this.retries=0}clean(){this.beginOperation();try{this.payload.position=0,this.payload.bytes.fill(0);for(const t of Object.values(this))ArrayBuffer.isView(t)&&t.fill(0);for(const t of this.layers){for(const e of Object.values(t))!ArrayBuffer.isView(e)||e===t.lumaWords||e===t.luma&&e===this.luma||e.fill(0);t.blockHeight=0,t.blockWidth=0,t.height=0,t.width=0,t.words=0,t.patternCount=0,t.setCount=0,t.setCursor=0,t.used=!1,t.search=!1,t.found=!1,t.setsReady=!1}this.width=0,this.image.width=0,this.height=0,this.image.height=0,this.staged=!1,this.resized=!1,this.blocked=0,this.points=void 0}finally{this.endOperation()}}processImage(t,e="I420",r={offset:0,stride:t.width*(R(e)?.step||0)}){this.beginOperation();try{this.input.width=t.width,this.input.height=t.height,B(this.luma,this.opts.maxSize,this.input,e,r),this.stage(t)}finally{this.endOperation()}}read(t,e,r,i){const n=Y(e,r,i),o=Math.floor(n.x),s=Math.floor(n.y);if(o<0||s<0||o>=t.W||s>=t.H)return 0;return t.d[s*t.W+o]<=t.cut[(s>>t.sh)*t.bw+(o>>t.sh)]!==this.invertedProjection?1:0}perspective(t,e,r,i){const{tl:n,tr:o,bl:s}=t,a=Math.cbrt(e/r)**2,c=Math.cbrt(e/i)**2,l=a+c-1;if(!l)return!1;const f=(a*o.x+c*s.x-n.x)/l,h=(a*o.y+c*s.y-n.y)/l,d=n.x-o.x+f-s.x,u=n.y-o.y+h-s.y;return!!(!d&&!u||(o.x-f)*(s.y-h)-(s.x-f)*(o.y-h))&&(D(this.to,n.x,n.y,o.x,o.y,f,h,s.x,s.y),U(this.map,this.to),!0)}searchAlign(t,e,r,i,n,o,s,a){let c=0,l=0,f=a?1/0:6;for(let h=-3;h<=3;h++)for(let d=-3;d<=3;d++){const u=d*s,m=h*s,p=f+ +a;let y=0;for(let s=-2;s<=2&&y<p;s++)for(let a=-2;a<=2;a++){if(!!this.read(t,e,r+(n+u+a)/i,r+(o+m+s)/i)!==(2===Math.abs(a)||2===Math.abs(s)||0===a&&0===s)&&++y>=p)break}y>f||!a&&y===f||(y===f&&u*u+m*m>=c*c+l*l||(c=u,l=m,f=y))}if(f>5)return!1;const h=Y(e,r+(n+c)/i,r+(o+l)/i);return this.alignPoint.x=h.x,this.alignPoint.y=h.y,!0}excluded(t,e){if(!this.blocked)return!1;const r=t.context.scale,i=(r-1)/2,n=4*e,o=r*t.patterns[n]+i,s=r*t.patterns[n+1]+i;for(const t of this.layers){if(!t.found)continue;const e=t.context.scale,r=(e-1)/2,i=t.patterns;for(let n=0;n<t.patternCount;n++){const a=t.inverted[n];if(!(2&a))continue;if(!(4&a))continue;const c=4*n,l=4*i[c+2],f=4*i[c+3],h=e*(i[l]-i[c]),d=e*(i[l+1]-i[c+1]),u=e*(i[f]-i[c]),m=e*(i[f+1]-i[c+1]),p=h*m-d*u,y=o-(e*i[c]+r),w=s-(e*i[c+1]+r),g=(y*m-w*u)/p,b=(w*h-y*d)/p,x=i[l+2];if(g>=-x&&g<=1+x&&b>=-x&&b<=1+x)return!0}}return!1}exclude(t){for(let e=0;e<t.patternCount;e++)2&t.inverted[e]||!this.excluded(t,e)||(t.inverted[e]|=2,this.blocked++)}retain(t,e,r,i,n=0){const o=this.tmp64;if(r<i)return this.tmp32[r]=t,o[n+r]=e,r+1;let s=0;for(let t=1;t<r;t++)o[n+s]<o[n+t]&&(s=t);return e>=o[n+s]||(this.tmp32[s]=t,o[n+s]=e),r}makeTriple(t,e,r,i){const n=t.patterns,o=4*e,s=4*r,a=4*i,c=C(n,o,s),l=C(n,s,a),f=C(n,o,a);let h=i,d=e,u=r;l>=c&&l>=f?(h=e,d=r,u=i):f>=l&&f>=c&&(h=r,d=e,u=i),et(t,h,this.triple.tl),et(t,d,this.triple.bl),et(t,u,this.triple.tr);const{tl:m,tr:p,bl:y}=this.triple;if((p.x-m.x)*(y.y-m.y)-(p.y-m.y)*(y.x-m.x)<0){const e=u;u=d,d=e,et(t,u,p),et(t,d,y)}return this.triple.tlIndex=h,this.triple.trIndex=u,this.triple.blIndex=d,this.triple}pickPolarity(t,e){const r=t.patterns,i=this.tmp32;let n=0;for(let i=0;i<t.patternCount;i++){const o=t.inverted[i];(1&o)!==e||2&o||r[4*i+3]>=2&&n++}const o=n>=3?2:1;let s=0;for(let i=0;i<t.patternCount;i++){const n=t.inverted[i];if((1&n)!==e||2&n)continue;const a=r[4*i+3];a<o||(s=this.retain(i,-a,s,16,8))}if(s<3)return!1;const a=this.tmp32;a.fill(0,16);const c=this.layers.indexOf(t);for(let n=c+1;n<this.layers.length;n++){const o=this.layers[n];if(!o.used||!o.found)continue;const c=o.context.scale/t.context.scale,l=(c-1)/2;for(let t=0;t<s;t++){const s=4*i[t],f=r[s+2];let h=-1,d=-1,u=-1,m=1/0,p=1/0,y=1/0;for(let t=0;t<o.patternCount;t++){if((1&o.inverted[t])!==e)continue;if(2&o.inverted[t])continue;const i=4*t,n=c*o.patterns[i+2],a=Math.min(f,n),w=Math.max(f,n);if(w>2*a)continue;const g=c*o.patterns[i]+l-r[s],b=c*o.patterns[i+1]+l-r[s+1],x=g*g+b*b;x>=4*w**2||x>=y||(x<m?(u=d,y=p,d=h,p=m,h=t,m=x):x<p?(u=d,y=p,d=t,p=x):(u=t,y=x))}const w=16+3*(16*n+t);a[w]=h+1,a[w+1]=d+1,a[w+2]=u+1}}const l=3===s?1.8:1.4;let f=-1,h=-1,d=-1,u=0,m=1/0,p=0,y=1/0,w=0,g=-1,b=-1,x=-1,v=1/0;for(let t=0;t<s-2;t++){const e=i[t],n=4*e;for(let o=t+1;o<s-1;o++){const M=i[o],A=4*M,k=C(r,n,A);for(let $=o+1;$<s;$++){const E=i[$],I=4*E,O=Math.min(r[n+2],r[A+2],r[I+2]),S=Math.max(r[n+2],r[A+2],r[I+2]),U=Math.min(r[n+3],r[A+3],r[I+3]);if(S>l*O&&(8!==s||U<4)){let e=!1;t:for(let r=c+1;r<this.layers.length;r++){let i=0,n=0;for(let e=0;e<3;e++){const s=16+3*(16*r+(e?1===e?o:$:t));let c=0;for(let t=0;t<3;t++){const e=a[s+t];if(e&&e!==i&&e!==n){c=e;break}}if(!c)continue t;e?1===e&&(n=c):i=c}e=!0;break}if(!e)continue}const z=C(r,A,I),L=C(r,n,I),P=Math.min(k,z,L),j=Math.max(k,z,L),R=k+z+L-P-j,W=Math.abs(j-2*R)+Math.abs(j-2*P),T=r[n+3]+r[A+3]+r[I+3];if(W<m&&(m=W,u=j,p=T,f=e,h=M,d=E),s>8)continue;const B=W/j-.01*T;B>=y||(y=B,w=T,v=W/j,g=e,b=M,x=E)}}}if(f<0)return!1;let M=m/u;(s<=7&&M>=.08&&M<=.12||s>7&&s<=8&&w>=2*p&&w<=4*p)&&(f=g,h=b,d=x,M=v);const A=4*e,k=this.tmp64;return k[A]=f,k[A+1]=h,k[A+2]=d,k[A+3]=M,!0}timing(t,e,r){let i=0,n=0,o=0;const s=r-16;for(let a=8;a<r-8;a++){const r=a+.5,c=1-(1&a);if(this.read(t,e,r,6.5)===c&&i++,this.read(t,e,6.5,r)===c&&n++,o++,100*(i+n+2*(s-o))<150*s&&i!==o&&n!==o)return!1}return 100*(i+n)>=150*s||i===s||n===s}findBasicAlign(t,e,r,i){const n=Math.max(Math.round(5*i),8);let o=!1,s=1/0;const a=Math.max(1,Math.round(r-n)),c=Math.min(t.height-2,Math.round(r+n)),l=Math.max(1,Math.round(e-n)),f=Math.min(t.width-2,Math.round(e+n)),h=+!this.invertedProjection,d=Math.ceil(3*i)-1;for(let n=a;n<=c;n++){let a=l;for(F(t,a-1,n)===h&&(a+=N(t,a,n,1,0,h,1/0));a<=f&&(a+=N(t,a,n,1,0,1-h,1/0),!(a>f));){const c=N(t,a,n,1,0,h,f+1-a),l=a+c/2,u=Math.round(l);if(a+=c+1,c<.4*i||c>2.5*i)continue;const m=N(t,u,n-1,0,-1,h,d),p=m+N(t,u,n+1,0,1,h,d)+1;if(p<.4*i||p>2.5*i)continue;const y=n-m+p/2,w=(l-e)*(l-e)+(y-r)*(y-r);w<s&&(s=w,o=!0,this.alignPoint.x=l,this.alignPoint.y=y)}}return o}report(t,e,r,i,n,o){if(!o.opts.pointsOnDetect)return;const{tl:s,tr:a,bl:c}=t,{scale:l,ox:f,oy:h}=o,d=(t,e)=>{const r={x:t.x*l+f,y:t.y*l+h};return void 0!==e&&(r.moduleSize=e*l),r},u=this.map;this.mapFinderQuad(u,n,t,e.x,e.y);const m=(t,e)=>d(Y(u,t,e)),p=(t,e,r,i)=>[m(t,e),m(r,e),m(r,i),m(t,i)],y=(t,e,r,i,n)=>{const o=d(t,e),s=m(r,i),a=p(r-n,i-n,r+n,i+n),c=o.x-s.x,l=o.y-s.y;if(c||l)for(const t of a)t.x+=c,t.y+=l;return{...o,corners:a}},w=3.5,g=p(0,0,n,n),b=g.map((t=>t.x)),x=g.map((t=>t.y)),v=Math.min(...b),M=Math.min(...x);this.points={tl:y(s,s.ms,w,w,w),tr:y(a,a.ms,n-w,w,w),br:m(n-w,n-w),bl:y(c,c.ms,w,n-w,w),aligners:r.map((({point:t,x:e,y:r})=>y(t,i,e,r,2.5))),bounds:g,outline:p(-1,-1,n+1,n+1),boundingBox:{x:v,y:M,width:Math.max(...b)-v,height:Math.max(...x)-M}}}upgrade(t,e,r){const i=r.fine;if(!i)return 0;const n=1<<i.r,o=(n-1)/2,s=this.to;for(let t=0;t<6;t++)s[t]=n*e[t]+o*e[6+t%3];s[6]=e[6],s[7]=e[7],s[8]=e[8];const a=this.finePlane,c=t.sh+i.r;return a.d=i.luma.data,a.cut=t.cut,a.W=Math.min(i.luma.width,t.bw<<c),a.H=Math.min(i.luma.height,t.cut.length/t.bw<<c),a.bw=t.bw,a.sh=c,n}decodeGrid(t){const e=this.decodeOriented(t);if(!(e instanceof Error))return e;const r=this.grid;for(let e=1;e<t;e++)for(let i=0;i<e;i++){const n=e*t+i,o=i*t+e,s=r[n];r[n]=r[o],r[o]=s}const i=this.decodeOriented(t);return i instanceof Error?e:i}decodeOriented(n){let o=b.format;if(S(this.grid,n)){const a=this.grid;let c=0,f=0;for(let t=0;t<15;t++){c|=(t<6?a[t*n+8]:t<8?a[(t+1)*n+8]:8===t?a[8*n+7]:a[8*n+14-t])<<t,f|=(t<8?a[8*n+n-1-t]:a[(n-15+t)*n+8])<<t}let p=-1,y=-1,w=0,g=0,x=0,M=0;for(let t=0;t<e.length;t++)for(let r=0;r<8;r++){const i=s(e[t],r),n=A(i^c),o=A(i^f);n<=3&&(p=t,w=r,x=n),o<=3&&(y=t,g=r,M=o)}const k=p===y&&w===g,$=y>=0&&(p<0||!k&&M<x),E=p<0?-1:p<<3|w,I=y<0?-1:y<<3|g,C=$?I:E,O=$?E:y>=0&&!k?I:-1;for(let s=C;s>=0;){t:{const a=s>>3,c=7&s,f=(n-17)/4,p=this.tmp8;p.fill(0,0,n*n);for(let t=0;t<3;t++){const e=1===t?n-7:0,r=2===t?n-7:0;for(let t=-1;t<8;t++)for(let i=-1;i<8;i++){const o=e+i,s=r+t;o>=0&&s>=0&&o<n&&s<n&&(p[s*n+o]=1)}}const y=this.setAlignments(f),w=this.tmp8;for(let t=0;t<y;t++)for(let e=0;e<y;e++){const r=w[e],i=w[t];if(!p[i*n+r])for(let t=-2;t<=2;t++)for(let e=-2;e<=2;e++)p[(i+t)*n+r+e]=1}for(let t=0;t<n;t++)p[6*n+t]=1,p[t*n+6]=1;for(let t=0;t<=8;t++)p[t*n+8]=1,p[8*n+t]=1,t<8&&(p[8*n+n-1-t]=1,p[(n-1-t)*n+8]=1);if(f>=7)for(let t=0;t<18;t++){const e=n-11+t%3,r=t/3|0;p[r*n+e]=1,p[e*n+r]=1}const g=this.codewords,x=t[f-1],M=8*x,A=this.grid;let k=0,$=0,E=-1,I=n-1;for(let t=n-1;t>0;t-=2){6===t&&(t=5);let e=0,r=0;for(let i=0;i<12;i++)e|=(v(t,i)>>c&1)<<i,r|=(v(t-1,i)>>c&1)<<i;let i=I%12;for(;;){const o=I*n;for(let n=0;n<2;n++){const s=t-n;p[o+s]||(k<M&&($=$<<1|A[o+s]^(n?r:e)>>i&1,7&~k||(g[k>>3]=$,$=0)),k++)}if(I+E<0||I+E>=n)break;I+=E,i+=E,i<0?i=11:12===i&&(i=0)}E=-E}const C=e[a],O=r[C][f-1],S=i[C][f-1],U=Math.floor(x/S)-O,z=S-x%S,L=0,P=O,j=2*O+1,R=3*O+2,W=4*O+3,T=U+O,B=p;let D=0;for(let t=0;t<2;t++)for(let e=0;e<(t?O:U+1);e++)for(let r=0;r<S;r++){const i=T+ +(r>=z);if(!t&&e>=i-O)continue;B[W+r*T+Math.max(0,r-z)+(t?i-O:0)+e]=g[D++]}const F=x-O*S,H=g;D=0;for(let t=0;t<S;t++){const e=W+t*T+Math.max(0,t-z),r=T+ +(t>=z);let i=!1;e:{const t=d(O).mul32,n=this.remainder,o=O+3>>2,s=o-1;n.fill(0,0,o);for(let i=0;i<r;i++){const r=(B[e+i]^255&n[0])*o;for(let e=0;e<s;e++)n[e]=(n[e]>>>8|n[e+1]<<24)^t[r+e];n[s]=n[s]>>>8^t[r+s]}let a=0;for(let t=0;t<o;t++)a|=n[t];if(!a){i=!0;break e}for(let t=0;t<O;t++)p[R+t]=n[t>>2]>>8*(3&t)&255;for(let t=0;t<O;t++){let e=0;for(let r=0;r<O;r++)e=u(e,l[t])^p[R+r];p[L+t]=u(e,l[255-t*O%255])}p.fill(0,P,P+O+1),p.fill(0,j,j+O+1),p[P]=1,p[j]=1;let c=1,f=1,y=0,w=1,g=1;for(let t=0;t<O;t++){let e=p[L+t];for(let r=1;r<=y;r++)e^=u(p[P+r],p[L+t-r]);if(!e){w++;continue}const r=u(e,m(g)),i=Math.max(c,f+w);for(let t=0;t<i;t++)p[R+t]=(t<c?p[P+t]:0)^(t>=w&&t-w<f?u(r,p[j+t-w]):0);2*y<=t?(p.copyWithin(j,P,P+c),f=c,y=t+1-y,g=e,w=1):w++,p.copyWithin(P,R,R+i),c=i}for(;c>1&&!p[P+c-1];)c--;const b=c-1;if(!b||2*b>O)break e;const x=j;p.fill(0,x,x+O);for(let t=0;t<c;t++)for(let e=0;t+e<O;e++)p[x+t+e]^=u(p[P+t],p[L+e]);const v=R;let M=0;for(let t=1;t<256&&M<b;t++)nt(p,P,c,t)||(p[v+M++]=m(t));if(M===b){for(let t=0;t<M;t++){const i=p[v+t],n=r-1-h[i];if(n<0)break e;const o=m(i);let s=1;for(let e=0;e<M;e++)t!==e&&(s=u(s,1^u(p[v+e],o)));B[e+n]^=u(nt(p,x,O,o),m(s))}i=!0}}if(!i){o=b.rs;break t}const n=e+r-O;for(let t=e;t<n;t++)H[D++]=B[t]}o=this.decodePayload(H,F,f)}if(!(o instanceof Error))break;s=s===C?O:-1}}else o=b.version;return o}projectQuad(t,e,r,i,n,o,s){const{W:a,H:c,d:l,cut:f,sh:h,bw:d}=t,u=this.grid,m=this.invertedProjection,p=e[0],y=e[1],w=e[2],g=e[3],b=e[4],x=e[5],v=e[6],M=e[7],A=e[8];for(let t=o;t<s;t++){const e=t+.5,o=y*e,s=b*e,k=M*e;for(let e=i;e<n;e++){const i=e+.5,n=v*i+k+A,y=Math.floor((p*i+o+w)/n),b=Math.floor((g*i+s+x)/n);let M=0;if(y>=0&&b>=0&&y<a&&b<c){M=l[b*a+y]<=f[(b>>h)*d+(y>>h)]!==m?1:0}u[t*r+e]=M}}}projectMap(t,e,r){const i=this.timing(t,e,r);return i&&this.projectQuad(t,e,r,0,r,0,r),i?this.decodeGrid(r):b.timing}confirm(t,e,r){let i=this.timing(t,e,r);if(i){for(let i=0;i<18;i++){const n=r-11+i%3,o=i/3|0;this.grid[o*r+n]=this.read(t,e,n+.5,o+.5),this.grid[n*r+o]=this.read(t,e,o+.5,n+.5)}i=S(this.grid,r)}return i}projectWith(t,e,r){const i=e.inverted;this.invertedProjection=i;const n=t.plane,o=e,s=t.context;let a=b.dimension;t:{const{tl:e,tr:c,bl:l}=o,f=(e.ms+c.ms+l.ms)/3,h=Math.min(e.ms,c.ms,l.ms),d=Math.max(e.ms,c.ms,l.ms),u=c.x-e.x,m=c.y-e.y,p=l.x-e.x,y=l.y-e.y,w=Math.abs(u*y-m*p),g=Math.max(Math.abs(m),Math.abs(y)),x=e.ms+c.ms+l.ms-h-d,v=g>0&&x>0?w/(g*x)+7:1/0,M=O(e,c),A=r?M/r+7:d>10/9*h?2*M/(e.ms+c.ms)+7:v,k=st(A),$=g>0&&f>0?w/(g*f)+7:1/0,E=st($);for(let r=0;r<4;r++){const h=0===r?k:1===r?E:2===r?k-4:k+4,d=1===r?$:A;if(r>0&&h===k||r>1&&h===E)continue;if(h<21||h>177||Math.abs(h-d)>6)continue;this.decodedSize=h,this.reserve(h);const u=1-3/(h-7),m=e.x+(c.x-e.x+l.x-e.x)*u,p=e.y+(c.y-e.y+l.y-e.y)*u;let y=!1;if(h>=25)if(i||!this.perspective(o,o.tl.ms,o.tr.ms,o.bl.ms))y=this.findBasicAlign(t,m,p,f);else{const r=c.x+l.x-2*e.x,i=c.y+l.y-2*e.y,s=(r*(m-e.x)+i*(p-e.y))/(r*r+i*i),a=this.map,h=(a[6]+a[7])*s+a[8],d=((a[0]+a[1])*s+a[2])/h-m,u=((a[3]+a[4])*s+a[5])/h-p;if(d*d+u*u<=9*f*f)y=this.findBasicAlign(t,m,p,f);else{const r=J(t,e),i=J(t,c),f=J(t,l);if(r&&i&&f&&this.perspective(o,r,i,f)){const t=3/(1-s);y=this.searchAlign(n,a,s,t,0,0,1,!1)}}}a=b.alignment;const w=y?2:1;for(let t=0;t<w;t++){const e=!t&&y,r=e?this.alignPoint.x:m,i=e?this.alignPoint.y:p,c=s.opts.pointsOnDetect?{x:r,y:i}:void 0;if(s.opts.pointsOnDetect){const t=h-6.5,r=e?[{point:this.alignPoint,x:t,y:t}]:[];this.report(o,c,r,f,h,s)}const l=this.map;this.mapFinderQuad(l,h,o,r,i);const d=(h-17)/4;if(d<7){if(a=this.projectMap(n,l,h),!(a instanceof Error))break t;if(this.upgrade(n,l,s)&&(a=this.projectMap(this.finePlane,this.to,h),!(a instanceof Error)))break t}else{const t=this.upgrade(n,l,s),e=t?this.finePlane:n,r=t?this.to:l;let i=this.confirm(e,r,h);if(!i&&t&&(i=this.confirm(n,l,h)),i){{const i=e===this.finePlane?t:1,n=(i-1)/2,l=this.setAlignments(d),u=this.tmp8,m=this.tmp64,p=this.tmp64,y=u[l-1],w=.5;let g=0,x=0,v=0,M=!1;for(let t=0;t<l;t++)for(let i=0;i<l;i++){const n=u[i],o=u[t],s=2*(t*l+i);if(!(6===n&&(6===o||o===y)||n===y&&6===o)&&this.searchAlign(e,r,w,1,n,o,w,!0)){const t=98+4*g;p[t]=this.alignPoint.x,p[t+1]=this.alignPoint.y,p[t+2]=n+w,p[t+3]=o+w,g++,n===y&&o===y&&(M=!0,x=this.alignPoint.x,v=this.alignPoint.y),m[s]=this.alignPoint.x,m[s+1]=this.alignPoint.y}else{const t=Y(r,n+w,o+w);m[s]=t.x,m[s+1]=t.y}}if(g){for(let t=0;t<l-1;t++)for(let r=0;r<l-1;r++){const i=u[r],n=u[r+1],o=u[t],s=u[t+1],a=2*(t*l+r),c=a+2,f=2*((t+1)*l+r),d=f+2,p=this.map;D(this.from,i+w,o+w,n+w,o+w,n+w,s+w,i+w,s+w),D(this.to,m[a],m[a+1],m[c],m[c+1],m[d],m[d+1],m[f],m[f+1]),this.mapQuad(p),this.projectQuad(e,p,h,r?i:0,r===l-2?h:n,t?o:0,t===l-2?h:s)}if(s.opts.pointsOnDetect){const t=[];for(let e=0;e<g;e++){const r=98+4*e;t.push({point:{x:(p[r]-n)/i,y:(p[r+1]-n)/i},x:p[r+2],y:p[r+3]})}this.report(o,M?{x:(x-n)/i,y:(v-n)/i}:c,t,f,h,s)}a=this.decodeGrid(h)}else a=b.alignment}if(!(a instanceof Error))break t;if(a=this.projectMap(e,r,h),!(a instanceof Error))break t;if(t&&(a=this.projectMap(n,l,h),!(a instanceof Error)))break t}else a=b.version}}}}return this.invertedProjection=!1,a}*scan(t){if(!this.staged)throw new Error("expected addImage before decode");const e=this.layers;this.points=void 0;let r=b.finder;if(!this.resized){for(let r=1;r<e.length;r++){const i=e[r];if(!i.used)break;const n=e[r-1].luma,o=i.luma,s=e[r-1].width,a=t?64:i.height;for(let e=0;e<i.height;e+=a)ot.resize(n,o,s,i.width,e,Math.min(i.height,e+a)),t&&e+a<i.height&&(this.retryStart+=(yield))}this.resized=!0}t:for(let i=!0;;i=!1){let n=!1;for(let o=e.length-1;o>=0;o--){if(!i&&(!this.retries||this.timeLimit!==1/0&&Date.now()-this.retryStart>=this.timeLimit))break t;const s=e[o];if(!s.used||!s.search)continue;if(!s.found){const e=s.blockHeight,r=t?16:e;for(let i=0;i<e;i+=r)ot.blocks(s,i,Math.min(e,i+r)),t&&i+r<e&&(this.retryStart+=(yield));s.bitmap.fill(0,0,s.words*s.height);for(let i=0;i<e;i+=r)ot.bitmap(s,i,Math.min(e,i+r)),t&&i+r<e&&(this.retryStart+=(yield));this.opts.imageOnBitmap&&this.opts.imageOnBitmap(g(s.width,s.height,((t,e)=>F(s,t,e)))),s.patternCount=0;const i=t?32:s.height;for(let e=0;e<s.height;e+=i)ot.find(s,e,Math.min(s.height,e+i)),t&&e+i<s.height&&(this.retryStart+=(yield));s.found=!0}let a;if(i){this.exclude(s);const t=this.pickPolarity(s,0),e=this.pickPolarity(s,1);if(t||e){const r=this.tmp64,i=s.patterns;let n=0;if(e){const e=t?i[4*r[0]+3]+i[4*r[1]+3]+i[4*r[2]+3]:0,o=i[4*r[4]+3]+i[4*r[5]+3]+i[4*r[6]+3];(!t||(r[7]+.1)*e<(r[3]+.1)*o)&&(n=1)}const o=4*n,c=0|r[o],l=0|r[o+1],f=0|r[o+2];s.pickSum=c+l+f,s.pickLo=Math.min(c,l,f),s.pickHi=Math.max(c,l,f),a=this.makeTriple(s,c,l,f),a.inverted=1===n}}else{e:{if(s.setsReady)break e;s.setsReady=!0,s.setCount=0,s.setCursor=0;let e=0;for(let t=0;t<s.patternCount;t++)2&s.inverted[t]||e++;if(e<3)break e;const r=s.patterns,i=this.tmp32,n=e>5;for(let e=0;e<s.patternCount-2;e++){!t||!e||7&e||(this.retryStart+=(yield));const o=s.inverted[e];if(2&o)continue;const a=!!(1&o),c=4*e,l=177*r[c+2]*1.5,f=l*l;let h=0;for(let t=e+1;t<s.patternCount;t++){const e=s.inverted[t];if(2&e||!!(1&e)!==a)continue;const i=4*t,o=Math.min(r[c+2],r[i+2]),l=Math.max(r[c+2],r[i+2]);if(n&&l>2.4*o+2/7)continue;const d=r[c]-r[i],u=r[c+1]-r[i+1],m=d*d+u*u;if(m>f)continue;const p=m/r[i+3];h=this.retain(t,p,h,15)}for(let t=0;t<h-1;t++){const o=i[t],l=4*o,f=C(r,c,l);for(let d=t+1;d<h;d++){const t=i[d],h=4*t,u=C(r,l,h),m=C(r,c,h),p=Math.min(f,u,m),y=Math.max(f,u,m),w=f+u+m-p-y;if(!p||!w||n&&(p>4*w||w>4*p))continue;const g=Math.sqrt(p),b=Math.sqrt(w),x=(g+b)/((r[c+2]+r[l+2]+r[h+2])/3*2)+7;if(x<16.8||x>265.5)continue;const v=(p+w-y)/(2*Math.sqrt(p*w));if(n&&Math.abs(v)>.5)continue;const M=r[c+3]+r[l+3]+r[h+3],A=(g+b+Math.abs(g-b))/M;r:{const r=s.sets;let i=s.setCount;if(i<256)s.setCount++;else{if(A>=r[0])break r;i=0}const n=5*i;for(r[n]=A,r[n+1]=+a,r[n+2]=e,r[n+3]=o,r[n+4]=t;i;){const t=i-1>>1;if(r[5*t]>=r[5*i])break r;rt(s,t,i),i=t}it(s,s.setCount)}}}}for(let t=s.setCount-1;t>0;t--)rt(s,0,t),it(s,t)}const e=s.sets;for(;s.setCursor<s.setCount;){const t=5*s.setCursor++,r=0|e[t+2],i=0|e[t+3],n=0|e[t+4];if(!(2&s.inverted[r]||2&s.inverted[i]||2&s.inverted[n])&&(r+i+n!==s.pickSum||Math.min(r,i,n)!==s.pickLo||Math.max(r,i,n)!==s.pickHi)){a=this.makeTriple(s,r,i,n),a.inverted=!!e[t+1];break}}}if(!a){t&&(this.retryStart+=(yield));continue}i||this.retries===1/0||this.retries--,n=!0;let c=!this.blocked&&Math.abs(a.tr.y-a.tl.y)>Math.abs(a.tr.x-a.tl.x)?K(s,a.tl,a.tr,a.inverted):0;const l=!!(c&&O(a.tl,a.tr)/c+7>=45);l&&(X(s,a.tl,a.inverted),X(s,a.tr,a.inverted),X(s,a.bl,a.inverted),_(s,a),c=K(s,a.tl,a.tr,a.inverted));let f=this.projectWith(s,a,c);f instanceof Error&&!l&&_(s,a)&&(f=this.projectWith(s,a,c));const h=s.context.opts,d=f;if(!(f instanceof Error)){h.imageOnResult&&h.imageOnResult(g(this.decodedSize,this.decodedSize,((t,e)=>this.grid[e*this.decodedSize+t])));const t=3.5/(this.decodedSize-7),r=s.patterns,i=4*a.tlIndex,n=4*a.trIndex,o=4*a.blIndex;r[i]=a.tl.x,r[i+1]=a.tl.y,r[i+2]=a.trIndex,r[i+3]=a.blIndex,r[n]=a.tr.x,r[n+1]=a.tr.y,r[n+2]=t,r[o]=a.bl.x,r[o+1]=a.bl.y,2&s.inverted[a.tlIndex]||this.blocked++,2&s.inverted[a.trIndex]||this.blocked++,2&s.inverted[a.blIndex]||this.blocked++,s.inverted[a.tlIndex]|=6,s.inverted[a.trIndex]|=10,s.inverted[a.blIndex]|=10;for(const t of e)t.found&&this.exclude(t);this.points&&this.opts.pointsOnDetect?.(this.points,d)}if(!(d instanceof Error))return d;r=d,t&&(this.retryStart+=(yield))}if(!i&&!n)break}return this.points&&this.opts.pointsOnDetect?.(this.points,r),r}*walk(t,e){this.retryStart=Date.now(),this.retries=this.effort===1/0?1/0:this.effort-1;const r=[];for(;;){const i=yield*this.scan(t);if(r.push(i),!e)return r;if(i instanceof Error)return r;t&&(this.retryStart+=(yield))}}decode(t=!1){this.beginOperation();try{return(t=>{let e=t.next();for(;!e.done;)e=t.next(0);return e.value})(this.walk(!1,t))}finally{this.endOperation()}}async decodeAsync(t=!1){this.beginOperation();try{return await(async(t,e)=>{const r=Math.min(e,8);let i=Date.now();try{let e=t.next();for(;;){if(e.done)return e.value;let n=0;if(Date.now()-i>=r){const t=Date.now();await at(),n=Date.now()-t,i=Date.now()}e=t.next(n)}}catch(e){throw t.return(void 0),e}})(this.walk(!0,t),this.timeLimit)}finally{this.endOperation()}}}window.QR={encodeQR:G,decodeQR:(t,e={})=>{W(e),T(t,e.format);const r=new ct({...e,maxSize:{height:t.height,width:t.width}});try{r.addImage(t,e.format);const i=r.decode()[0];if(i instanceof Error)throw new Error(i.message);return i}finally{r.clean()}}}})();})();
+</script>
 <script id="lib">
 /*
 Copyright (c) 2020, Jeff Hlywa (jhlywa@gmail.com)
@@ -170,17 +254,20 @@ $('logo').innerHTML=piece('n',true).replaceAll('#172137','var(--blue)')
 const ranks=['初识棋盘','新手棋友','入门棋手','稳步成长','战术学徒','进阶棋手','战术能手','熟练棋手','资深棋手','强力对手','精英棋手','巅峰挑战'],styles=['自由尝试','偶有疏漏','看重子力','留意回击','注重防守','攻守均衡','寻找战机','谨慎交换','重视计算','深入推演','严密应对','全力计算'],depth=[1,1,1,2,2,3,3,4,4,5,6,7]
 const board=$('board'),modal=$('modal'),workerURL=URL.createObjectURL(new Blob([$('lib').textContent,'\n;',$('engine').textContent],{type:'text/javascript'}))
 let duo=false
-const myTurn=()=>duo||game.turn()===human
+const myTurn=()=>!net?.pending&&!net?.dead&&(duo||game.turn()===human)
 let game=new Chess(),level=6,next=6,color='w',human='w',flip=false,sel='',legal=[],hint=[],historyList=[],over='',job,delay,toastTimer,theme=0,sound=true,audio,times={w:0,b:0},tick=0,drag
 function toast(t){clearTimeout(toastTimer);$('toast').hidden=false;$('toast').textContent=t;toastTimer=setTimeout(()=>$('toast').hidden=true,2100)}
 function show(html,away=false){modal.classList.toggle("awayView",away);modal.innerHTML=html;modal.showModal()}
 function settings(){
  document.body.classList.toggle('duo',duo)
- $('solo').hidden=duo;$('pair').hidden=!duo
- for(let id of ['aiMode','twoMode']){
- let active=(id==='twoMode')===duo
+ document.body.classList.toggle('net',!!net)
+ $('nearPanel').hidden=!net;$('start').disabled=false
+ $('solo').hidden=duo||!!net;$('pair').hidden=!duo
+ for(let id of ['aiMode','twoMode','nearMode']){
+ let active=net?id==='nearMode':id===(duo?'twoMode':'aiMode')
  $(id).classList.toggle('on',active);$(id).setAttribute('aria-pressed',active)
  }
+ if(net)return
  if(duo){$('start').lastChild.textContent='双人新对局';return}
  $('rank').textContent=ranks[next-1];$('level').textContent='Lv. '+String(next).padStart(2,'0');$('style').textContent=styles[next-1]+' · 最深 '+depth[next-1]+' 层'
  $('scale').innerHTML=ranks.map((name,i)=>'<button title="'+(i+1)+' 级 · '+name+'" aria-label="'+(i+1)+' 级" class="'+(i<next?'on':'')+'" onclick="choose('+(i+1)+')"></button>').join('')
@@ -190,7 +277,7 @@ function settings(){
 function choose(n){next=n;settings()}
 $('colors').onclick=e=>{let b=e.target.closest('button');if(b){color=b.dataset.c;settings()}}
 $('levels').onclick=()=>show('<h2>选择电脑等级</h2><div style="max-height:60vh;overflow:auto">'+ranks.map((name,i)=>'<button style="width:100%;justify-content:start;'+(next===i+1?'background:var(--pale);color:var(--blue)':'')+'" onclick="choose('+(i+1)+');modal.close()">Lv.'+String(i+1).padStart(2,'0')+'　'+name+'<small class="push">'+styles[i]+' · '+depth[i]+' 层</small></button>').join('')+'</div><p>层数是常规搜索上限，每方走一步算一层。等级越高，思考时间越长，选棋越严格。新对局生效。</p><button class="primary" onclick="modal.close()">关闭</button>')
-$('help').onclick=()=>show('<h2>对局帮助</h2><p>白方先行。点击棋子再点目标格，或直接拖动。圆点表示可走，圆环表示可吃。黄色标记上一步，绿色标记提示。</p><div class="rules"><strong>双人对弈</strong><p>点击顶部“双人对弈”，把手机平放在两人之间。双方轮流走棋，蓝色时钟表示当前走棋方。悔棋一次退回一步，翻转可交换双方位置。切换模式会重新开局。</p><strong>王车易位</strong><p>先选王，再点标记的落点或对应的车，也可拖动王到这两个位置之一。</p><p>短易位 O-O　王从 e 列到 g 列，h 列的车到 f 列。<br>长易位 O-O-O　王从 e 列到 c 列，a 列的车到 d 列。</p><p>王和参与的车都必须从未移动，且中间没有棋子。王不能正在被将军，也不能经过或落在受攻击的格子。车受攻击仍可易位。</p><strong>吃过路兵</strong><p>对方的兵从起点直进两格，停在己方兵旁边时，己方兵仅可在紧接的一步斜走到它越过的格子，将它吃掉。红色虚线标出被吃的兵。</p><strong>兵升变</strong><p>兵到达对方底线时，立即选择升变为后、车、象或马。</p><strong>胜负与和棋</strong><p>王被将军且无合法走法即将死。未被将军却无棋可走为逼和。本页在子力不足、同一局面第三次出现或双方各走 50 步未动兵也未吃子时自动判和。</p><p>双方时钟显示累计用时，首步后开始计时，无超时限制。悔棋退回到你上次走棋前。</p><p>设置在新对局时生效。对局仅在本页保留，刷新会重置。</p></div><button class="primary" onclick="modal.close()">知道了</button>')
+$('help').onclick=()=>show('<h2>对局帮助</h2><p>白方先行。点击棋子再点目标格，或直接拖动。圆点表示可走，圆环表示可吃。黄色标记上一步，绿色标记提示。</p><div class="rules"><strong>附近联机</strong><p>两部设备连同一 Wi-Fi 或热点，点击「附近联机」。创建者先出示邀请码，加入者扫码后出示回应码，创建者再扫一次。也可选图片或粘贴连接码。仅本地直连，无中继。断开后需重新开局。</p><strong>吃子记录</strong><p>双方名字下方展示各自吃掉的对方棋子。同种棋子合并计数。上一步若有吃子，原格的红圈小图标会显示被吃的棋子，走下一步后更新。吃过路兵时，标记留在被吃兵原来所在的格子。</p><strong>双人对弈</strong><p>点击顶部“双人对弈”，把手机平放在两人之间。双方轮流走棋，蓝色时钟表示当前走棋方。悔棋一次退回一步，翻转可交换双方位置。切换模式会重新开局。</p><strong>王车易位</strong><p>先选王，再点标记的落点或对应的车，也可拖动王到这两个位置之一。</p><p>短易位 O-O　王从 e 列到 g 列，h 列的车到 f 列。<br>长易位 O-O-O　王从 e 列到 c 列，a 列的车到 d 列。</p><p>王和参与的车都必须从未移动，且中间没有棋子。王不能正在被将军，也不能经过或落在受攻击的格子。车受攻击仍可易位。</p><strong>吃过路兵</strong><p>对方的兵从起点直进两格，停在己方兵旁边时，己方兵仅可在紧接的一步斜走到它越过的格子，将它吃掉。红色虚线标出被吃的兵。</p><strong>兵升变</strong><p>兵到达对方底线时，立即选择升变为后、车、象或马。</p><strong>胜负与和棋</strong><p>王被将军且无合法走法即将死。未被将军却无棋可走为逼和。本页在子力不足、同一局面第三次出现或双方各走 50 步未动兵也未吃子时自动判和。</p><p>双方时钟显示累计用时，首步后开始计时，无超时限制。悔棋退回到你上次走棋前。</p><p>设置在新对局时生效。对局仅在本页保留，刷新会重置。</p></div><button class="primary" onclick="modal.close()">知道了</button>')
 function toggle(){ $('sound').innerHTML=icon(sound?'sound':'mute');$('sound').setAttribute('aria-label',sound?'关闭音效':'开启音效') }
 $('sound').onclick=()=>{sound=!sound;toggle();if(sound)beep()}
 function beep(capture){if(!sound)return;try{audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;o.frequency.value=capture?390:620;o.frequency.exponentialRampToValueAtTime(125,t+.07);g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g).connect(audio.destination);o.start();o.stop(t+.1)}catch{}}
@@ -202,15 +289,30 @@ function clock(){
  $('time'+c).textContent=[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
  }}
 function topColor(){return flip?'w':'b'}
+const pieceNames={p:'兵',k:'王',q:'后',b:'象',n:'马',r:'车'}
+function captureRow(c){
+ const counts={},last=historyList.at(-1)
+ for(const m of historyList)if(m.color===c&&m.captured)counts[m.captured]=(counts[m.captured]||0)+1
+ const types=[...'qrbnp'].filter(t=>counts[t])
+ const label=(c==='w'?'白方':'黑方')+'已吃'+(types.map(t=>counts[t]+'个'+pieceNames[t]).join('、')||'0子')
+ const icons=types.map(t=>{
+  const fresh=last?.color===c&&last.captured===t
+  return '<span class="'+(fresh?'fresh':'')+'">'+piece(t,c==='b')+(counts[t]>1?'×'+counts[t]:'')+'</span>'
+ }).join('')
+ return '<div class="taken" role="img" aria-label="'+label+'" title="'+label+'">'+(icons?'已吃'+icons:'尚未吃子')+'</div>'
+}
 function players(){
  if(duo)$('who').textContent=over||(game.turn()==='w'?'白方':'黑方')+(game.in_check()?'被将军':'走棋')
- for(let c of ['w','b']){
- let me=c===human,active=!over&&game.turn()===c
- if(duo){
- $(c===topColor()?'topP':'bottomP').innerHTML='<span class="avatar '+(c==='b'?'bot':'')+'">'+piece('k',c==='w')+'</span><strong>'+(c==='w'?'白方':'黑方')+'</strong>'+(active?'<span class="turn">'+(game.in_check()?'将军 · ':'')+'轮到你</span>':'')+'<span class="clock '+(active?'active':'')+'">'+icon('clock')+'<span id="time'+c+'"></span></span>'
- continue
- }
- $(c===(flip?'b':'w')?'bottomP':'topP').innerHTML='<span class="avatar '+(me?'':'bot')+'">'+icon(me?'user':'bot')+'</span><div><strong>'+(me?'你':'电脑')+'</strong>'+(me?'':'<span class="badge">Lv. '+level+'</span>')+'<small>'+(c==='w'?'白方':'黑方')+'</small></div>'+(active?'<span class="turn">'+(game.in_check()?'将军 · ':'')+(me?'轮到你':'思考中…')+'</span>':'')+'<span class="clock '+(active?'active':'')+'">'+icon('clock')+'<span id="time'+c+'"></span></span>'
+ for(const c of ['w','b']){
+ const me=c===human,active=!over&&!net?.dead&&game.turn()===c,side=c==='w'?'白方':'黑方'
+ const avatar=duo?piece('k',c==='w'):icon(me||net?'user':'bot')
+ const name=duo?side:me?'你':net?'对方':'电脑'
+ const info=duo?'':(me||net?'':'<span class="badge">Lv. '+level+'</span>')+'<small>'+side+'</small>'
+ const status=active?'<span class="turn">'+(game.in_check()?'将军 · ':'')+(duo||me?'轮到你':net?'对方走棋':'思考中…')+'</span>':''
+ $(c===topColor()?'topP':'bottomP').innerHTML=
+ '<span class="avatar '+((duo?c==='b':!me)?'bot':'')+'">'+avatar+'</span>'+
+ '<div class="playerInfo"><div><strong>'+name+'</strong>'+info+status+'</div>'+captureRow(c)+'</div>'+
+ '<span class="clock '+(active?'active':'')+'">'+icon('clock')+'<span id="time'+c+'"></span></span>'
  }clock()
 }
 function castleRook(m){
@@ -228,14 +330,18 @@ function specialName(m){
 }
 function draw(){
  let check=game.in_check(),last=historyList.at(-1)
+ const lostAt=last?.captured?(last.flags==='e'?last.to[0]+last.from[1]:last.to):null
  for(let i=0;i<64;i++){
  let idx=flip?63-i:i,x=idx%8,y=idx>>3,s='abcdefgh'[x]+(8-y),p=game.get(s),el=board.children[i]||board.appendChild(document.createElement('button'))
  let dest=legal.find(m=>m.to===s),label=specialName(dest)
  let rook=legal.find(m=>castleRook(m)===s),victim=legal.some(m=>m.flags==='e'&&extraSquares(m).includes(s))
  el.dataset.s=s;el.className='sq '+((x+y)%2?'d ':'')+([last?.from,last?.to,...extraSquares(last)].includes(s)?'last ':'')+(hint.includes(s)?'hint ':'')+(sel===s?'sel ':'')+(rook?'castle ':victim?'victim ':dest?(p||dest.flags==='e'?'capture ':'target '):'')+(check&&p?.type==='k'&&p.color===game.turn()?'check':'')
  if(duo&&(p?p.color:game.turn())===topColor())el.classList.add('away')
- el.setAttribute('aria-label',s+(p?(p.color==='w'?'白':'黑')+({p:'兵',k:'王',q:'后',b:'象',n:'马',r:'车'})[p.type]:'')+(label||specialName(rook)))
- el.innerHTML=(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<b class="file">'+s[0]+'</b>')+(p?piece(p.type,p.color==='w'):'')+(label?'<span class="special">'+label+'</span>':'')
+ const lost=s===lostAt?'上一步被吃：'+(last.color==='w'?'黑':'白')+pieceNames[last.captured]:''
+ el.title=lost
+ el.setAttribute('aria-label',s+(p?(p.color==='w'?'白':'黑')+pieceNames[p.type]:'')+(label||specialName(rook))+(lost?'，'+lost:''))
+ el.innerHTML=(i%8?'':'<b>'+s[1]+'</b>')+(i<56?'':'<b class="file">'+s[0]+'</b>')+(p?piece(p.type,p.color==='w'):'')+(label?'<span class="special">'+label+'</span>':'')+
+ (lost?'<span aria-hidden="true" class="lost'+(duo&&last.color!==topColor()?' reverse':'')+'">'+piece(last.captured,last.color==='b')+'</span>':'')
  }}
 function render(){
  players();draw();$('count').textContent=historyList.length+' 步'
@@ -243,6 +349,7 @@ function render(){
  for(let i=0;i<historyList.length;i+=2)html+='<div><small>'+(1+i/2)+'.</small>'+historyList.slice(i,i+2).map((m,j)=>'<span class="'+(i+j===historyList.length-1?'now':'')+'">'+m.san+'</span>').join('')+'</div>'
  $('moves').innerHTML=html||'<p>'+icon('list')+'等待第一步棋</p>';$('moves').scrollTop=$('moves').scrollHeight
  $('undo').disabled=!historyList.some(m=>duo||m.color===human);$('hint').disabled=!!over||!myTurn()||!!job
+ netControls()
  if(over)$('count').textContent=over
 }
 function clearPick(){sel='';legal=[];hint=[]}
@@ -264,32 +371,39 @@ function compute(help=false){
  worker.onerror=e=>{console.error(e.message);toast('计算异常，使用备用走法');let list=game.moves({verbose:true});done(list[Math.floor(Math.random()*list.length)])}
  worker.postMessage({fen:game.fen(),lv:help?9:level,ply:historyList.length})
 }
-function move(m){
+function move(m,remote=false){
+ if(net&&(over||net.dead||net.pending||remote===(game.turn()===human)))return
  let played=game.move(m);if(!played)return
+ if(net){
+ if(!remote&&!sendNet('move',played.san)){game.undo();render();return}
+ net.serial++
+ }
  stop();clearPick();let now=Date.now()
- if(tick)times[played.color]+=now-tick
+ if(tick)times[played.color]+=Math.max(0,now-tick)
  tick=now;historyList.push(played);beep(played.captured)
  if(specialName(played))toast((played.color==='w'?'白方':'黑方')+' · '+(played.promotion?'升变为'+({q:'后',r:'车',b:'象',n:'马'})[played.promotion]:played.flags==='e'?'吃过路兵':specialName(played)))
- over=game.in_checkmate()?duo?(played.color==='w'?'将死 · 白方获胜':'将死 · 黑方获胜'):(game.turn()===human?'将死 · 电脑获胜':'将死 · 你赢了'):game.in_stalemate()?'逼和':game.insufficient_material()?'子力不足 · 和棋':game.in_threefold_repetition()?'三次重复 · 和棋':game.in_draw()?'五十回合 · 和棋':''
+ over=game.in_checkmate()?duo?(played.color==='w'?'将死 · 白方获胜':'将死 · 黑方获胜'):(game.turn()===human?(net?'将死 · 对方获胜':'将死 · 电脑获胜'):'将死 · 你赢了'):game.in_stalemate()?'逼和':game.insufficient_material()?'子力不足 · 和棋':game.in_threefold_repetition()?'三次重复 · 和棋':game.in_draw()?'五十回合 · 和棋':''
  render()
+ if(over&&net){netEnd(over);return}
  if(over){modal.close();show('<h2>'+over+'</h2><p>本局共走了 '+historyList.length+' 步</p><button class="primary" onclick="startGame()">再来一局</button><button style="width:100%" onclick="modal.close()">查看棋盘</button>')}
- else if(!myTurn())compute()
+ else if(!net&&!myTurn())compute()
 }
 function startGame(two=duo){
  duo=two
  drag?.g?.remove();drag=null;$('toast').hidden=true
  stop();modal.close();game.reset();historyList=[];clearPick();over='';times={w:0,b:0};tick=0
- human=color==='r'?(Math.random()<.5?'w':'b'):color;level=next;flip=!duo&&human==='b';settings();render();if(!myTurn())compute()
+ human=net?net.side:color==='r'?(Math.random()<.5?'w':'b'):color;level=next;flip=!duo&&human==='b';settings();render();if(!net&&!myTurn())compute()
 }
 function requestGame(two){
+ if(net){leavePrompt(two);return}
  if(!historyList.length||over){startGame(two);return}
  let target=two?'双人':'人机'
  show('<h2>开始新的'+target+'对局？</h2><p>当前棋局和走棋记录将清空。</p><button class="primary" onclick="startGame('+two+')">开始'+target+'对局</button><button style="width:100%" onclick="modal.close()">继续当前对局</button>')
 }
-$('aiMode').onclick=()=>{if(duo)requestGame(false)}
+$('aiMode').onclick=()=>{if(net||duo)requestGame(false)}
 $('twoMode').onclick=()=>{if(!duo)requestGame(true)}
-$('start').onclick=()=>requestGame(duo)
-$('undo').onclick=()=>{stop();do{game.undo();historyList.pop()}while(historyList.length&&!myTurn());clearPick();over='';tick=historyList.length?Date.now():0;render()}
+$('start').onclick=()=>net?(net.dead?repair():over?askNet('again'):leavePrompt()):requestGame(duo)
+$('undo').onclick=()=>{if(net){askNet('undo');return}stop();do{game.undo();historyList.pop()}while(historyList.length&&!myTurn());clearPick();over='';tick=historyList.length?Date.now():0;render()}
 $('hint').onclick=()=>{clearPick();draw();compute(true)}
 $('flip').onclick=()=>{flip=!flip;players();draw()}
 function pick(s){
@@ -327,5 +441,284 @@ board.onpointerup=board.onpointercancel=e=>{
  if(d.g&&s!==d.s)pick(s);else if(!d.g&&d.prev)pick(s)
 }
 board.onclick=e=>{if(e.detail===0)pick(e.target.closest('.sq')?.dataset.s)}
+let net=null,pairing=null,stream=null,scanId=0
+const box=$('linkBox'),netNames={undo:'悔棋',draw:'和棋',again:'交换执子再来一局'}
+function endScan(){
+ scanId++
+ stream?.getTracks().forEach(t=>t.stop());stream=null
+}
+function shut(n){
+ if(!n)return
+ clearTimeout(n.timeout);clearInterval(n.watch)
+ n.dc?.close();n.pc?.close()
+}
+function cancelPair(){
+ const old=pairing;pairing=null;endScan();shut(old);box.close();$('netBody').replaceChildren()
+}
+box.oncancel=e=>{e.preventDefault();cancelPair()}
+function panel(title,html){
+ endScan();$('netTitle').textContent=title;$('netBody').innerHTML=html;$('netNote').textContent=''
+ if(!box.open)box.showModal()
+}
+function nearby(){
+ if(job&&!myTurn()){toast('请等电脑落子后再配对');return}
+ if(net){if(net.dead)repair();else leavePrompt();return}
+ panel('附近联机','<p>两台设备打开同一版弈境，连接同一 Wi-Fi 或手机热点。无需互联网。创建者执白，加入者执黑。</p><button id="host" class="primary" onclick="prepare(true)">扫码创建 · 白方</button><button id="join" class="action" onclick="prepare(false)">扫码加入 · 黑方</button><p>扫码配对会先申请相机权限，以便识别二维码并提高局域网直连成功率。画面仅在本机处理。黑方先扫白方的邀请码，白方再扫回应码。</p><details><summary>不用相机，交换连接码或图片</summary><div class="row"><button class="action" onclick="prepare(true,false)">创建对局</button><button class="action" onclick="prepare(false,false)">加入对局</button></div></details><p>请用本页扫码，只和信任的棋友交换连接码，码中包含临时网络信息。</p><p>连接成功后会开始新局。请保持页面打开。部分公共网络会隔离设备，无法直连时可换热点或用双人同屏。</p>')
+}
+$('nearMode').onclick=nearby
+function retry(reason){
+ cancelPair()
+ panel('未能连接','<p>'+reason+'</p><button class="primary" onclick="nearby()">重新配对</button><button class="action" onclick="cancelPair()">返回棋盘</button>')
+}
+async function prepare(host,scan=true){
+ cancelPair()
+ const n=pairing={host,noCamera:!scan,side:host?'w':'b',serial:0}
+ panel('附近联机','<p>正在准备本地连接…</p>')
+ try{
+ if(scan){
+ panel('准备扫码','<p>请允许相机访问。准备完成后镜头会关闭，扫描对方二维码时再开启。</p>')
+ try{
+ const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})
+ media.getTracks().forEach(t=>t.stop())
+ }catch{n.noCamera=true}
+ if(pairing!==n)return
+ }
+ const pc=n.pc=new RTCPeerConnection({iceServers:[]})
+ pc.oniceconnectionstatechange=()=>{if(pc.iceConnectionState==='failed')fail(n)}
+ pc.onconnectionstatechange=()=>{
+ if(pc.connectionState==='failed')fail(n)
+ }
+ if(host){channel(n,pc.createDataChannel('yijing'));await makeCode(n)}
+ else{pc.ondatachannel=e=>channel(n,e.channel);inputCode(n);if(scan&&!n.noCamera)cameraScan()}
+ }catch(e){if(n===pairing)retry('无法准备本地连接。请使用支持 WebRTC 的浏览器并允许本地网络访问。')}
+}
+async function coded(sdp){
+ let bytes=new TextEncoder().encode(sdp),tag='P'
+ if(window.CompressionStream&&window.DecompressionStream){
+ bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());tag='Z'
+ }
+ return tag+btoa(String.fromCharCode(...bytes))
+}
+async function unpack(code){
+ if(code.length>16000||!/^[PZ][A-Za-z0-9+/]+=*$/.test(code))throw Error()
+ let bytes=Uint8Array.from(atob(code.slice(1)),s=>s.charCodeAt(0))
+ if(code[0]==='Z'){
+ const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader()
+ let chunks=[],len=0
+ try{while(true){const {done,value}=await reader.read();if(done)break
+ if((len+=value.length)>24000)throw Error()
+ chunks.push(value)}}finally{reader.cancel().catch(()=>{})}
+ bytes=new Uint8Array(await new Blob(chunks).arrayBuffer())
+ }
+ const sdp=new TextDecoder().decode(bytes)
+ if(!sdp.startsWith('v=0')||!/^m=application /m.test(sdp)||/^m=(?!application )/m.test(sdp)||!/^a=candidate:/m.test(sdp))throw Error()
+ return sdp
+}
+async function makeCode(n){
+ const pc=n.pc
+ panel('收集连接信息','<p>请保持页面打开，允许浏览器访问本地网络。</p>')
+ const desc=n.host?await pc.createOffer():await pc.createAnswer()
+ await pc.setLocalDescription(desc)
+ await new Promise(resolve=>{
+ const timer=setTimeout(resolve,5500)
+ const check=()=>{if(pc.iceGatheringState==='complete'){clearTimeout(timer);resolve()}}
+ pc.onicegatheringstatechange=check;check()
+ })
+ if(n!==pairing)return
+ const sdp=pc.localDescription.sdp
+ if(!/^a=candidate:/m.test(sdp)){retry('没有找到可用的本地网络地址。请检查网络权限，或换一个 Wi-Fi。');return}
+ n.code=(n.host?'YJ1W':'YJ1B')+await coded(sdp)
+ if(n===pairing)displayCode(n)
+}
+function displayCode(n){
+ panel(n.host?'① 出示邀请码':'② 出示回应码','<p>'+(n.host?'让黑方点「扫码加入」并扫描下方二维码。等对方生成回应码，再点下方按钮。':'请白方点「扫描回应码」并扫描此码。连接后双方自动开局。')+'</p><canvas id="matrix" aria-label="配对二维码"></canvas>'+(n.host?'<button class="primary" id="answerBtn" onclick="inputCode(pairing);if(!pairing.noCamera)cameraScan()">扫描回应码</button>':'<p>等待白方连接…</p>')+'<details id="manual"><summary>复制连接码</summary><textarea id="outCode" readonly rows="3"></textarea><button class="action" onclick="copyLinkCode()">复制全部</button></details>')
+ $('outCode').value=n.code
+ if(n.noCamera){$('manual').open=true;$('netNote').textContent='相机未启用。可以复制连接码，或发送二维码截图。'}
+ try{
+ const cells=QR.encodeQR(n.code,'raw',{border:4,ecc:'medium'}),canvas=$('matrix'),ctx=canvas.getContext('2d')
+ canvas.width=canvas.height=cells.length*5
+ ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='black'
+ cells.forEach((row,y)=>row.forEach((b,x)=>{if(b)ctx.fillRect(x*5,y*5,5,5)}))
+ }catch{$('matrix').hidden=true;$('manual').open=true;$('netNote').textContent='请改用复制连接码。'}
+}
+async function copyLinkCode(){
+ const field=$('outCode')
+ field.select()
+ try{await navigator.clipboard.writeText(field.value);$('netNote').textContent='已复制，请发给同局棋友。'}
+ catch{$('netNote').textContent='已选择连接码，请长按复制。'}
+}
+function inputCode(n){
+ panel(n.host?'② 扫描回应码':'① 扫描邀请码','<p>对准对方屏幕，确保二维码四周白边完整可见。也可以选取截图或粘贴完整连接码。</p><video id="lens" hidden muted autoplay playsinline></video><div class="row"><button class="action" id="camera" onclick="cameraScan()">开启相机</button><button class="action" onclick="$(\'photo\').click()">选取图片</button></div><input id="photo" type="file" accept="image/*" hidden><textarea id="inCode" aria-label="对方的连接码" rows="3" maxlength="18000" placeholder="在此粘贴对方的连接码" style="margin-top:12px"></textarea><button class="primary" id="useCode" onclick="acceptCode($(\'inCode\').value)">使用连接码</button>'+(n.host?'<button class="action" onclick="displayCode(pairing)">再次显示邀请码</button>':''))
+ if(n.noCamera)$('netNote').textContent='未启用相机，可选择图片或粘贴连接码。'
+ $('photo').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return
+ $('lens').hidden=true
+ endScan();const id=scanId,url=URL.createObjectURL(f)
+ try{const img=new Image();img.src=url;await img.decode();if(id===scanId)acceptCode(readQR(img,img.naturalWidth,img.naturalHeight,false))}
+ catch{if(id===scanId)$('netNote').textContent='没有识别到二维码，请裁剪到二维码及四周白边后重试。'}
+ finally{URL.revokeObjectURL(url);e.target.value=''}
+ }
+}
+function readQR(source,w,h,crop){
+ const W=crop?Math.min(w,h):w,H=crop?W:h,k=Math.min(1,(crop?900:1600)/Math.max(W,H))
+ const c=document.createElement('canvas');c.width=W*k;c.height=H*k
+ const ctx=c.getContext('2d');ctx.drawImage(source,(w-W)/2,(h-H)/2,W,H,0,0,c.width,c.height)
+ return QR.decodeQR(ctx.getImageData(0,0,c.width,c.height))
+}
+async function cameraScan(){
+ endScan()
+ const id=scanId,video=$('lens')
+ $('netNote').textContent='正在请求相机权限…'
+ try{
+ const media=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false})
+ if(id!==scanId){media.getTracks().forEach(t=>t.stop());return}
+ stream=media;video.srcObject=media;video.hidden=false;await video.play()
+ if(id!==scanId)return
+ $('netNote').textContent='正在识别，请将二维码放在画面中央。'
+ function scan(){
+ if(id!==scanId)return
+ try{const code=readQR(video,video.videoWidth,video.videoHeight,true);if(code?.startsWith('YJ1')){acceptCode(code);return}}catch{}
+ setTimeout(scan,300)
+ }scan()
+ }catch{if(id===scanId){endScan();video.hidden=true;$('netNote').textContent='相机不可用。请允许相机权限，或选取二维码图片、粘贴连接码。'}}
+}
+async function acceptCode(raw){
+ const n=pairing;if(!n||n.busy)return
+ const code=raw.replace(/\s/g,'')
+ if(!code.startsWith(n.host?'YJ1B':'YJ1W')){$('netNote').textContent=n.host?'请使用对方的回应码。':'请使用白方的邀请码。';return}
+ endScan();n.busy=true;$('lens').hidden=true
+ try{
+ const sdp=await unpack(code.slice(4));if(pairing!==n)return
+ await n.pc.setRemoteDescription({type:n.host?'answer':'offer',sdp})
+ if(pairing!==n)return
+ if(n.host){
+ panel('正在直连','<p>请保持双方页面打开，并确认在同一 Wi-Fi 或热点下。</p>')
+ n.timeout=setTimeout(()=>fail(n),22000)
+ }else await makeCode(n)
+ }catch{if(pairing===n)retry('连接码无效或不兼容。请更新浏览器，确认两端使用同一版棋盘文件，然后重新交换连接码。')}
+}
+function channel(n,dc){
+ if(n.dc||dc.label!=='yijing'){dc.close();return}
+ n.dc=dc
+ dc.onclose=()=>fail(n)
+ dc.onopen=()=>{
+ if(n!==pairing)return
+ dc.send('ready1')
+ clearTimeout(n.timeout);n.timeout=setTimeout(()=>fail(n),12000)
+ }
+ dc.onmessage=e=>{
+ if(n===pairing&&e.data==='ready1'){
+ clearTimeout(n.timeout);pairing=null;net=n;endScan();box.close();$('netBody').replaceChildren()
+ startGame(false);n.seen=Date.now()
+ n.watch=setInterval(()=>{
+ if(n!==net||n.dead)return
+ if(Date.now()-n.seen>35000){fail(n);return}
+ sendNet('ping')
+ },4500)
+ toast('已连接 · 你执'+(human==='w'?'白':'黑'));return
+ }
+ if(net!==n||n.dead)return
+ try{
+ if(typeof e.data!=='string'||e.data.length>600)throw Error()
+ const msg=JSON.parse(e.data)
+ n.seen=Date.now()
+ if(msg.kind==='ping')return
+ if(msg.kind==='quit'){fail(n,'对方已离开');return}
+ if(msg.kind==='resign'&&!over){netEnd('对方认输 · 你赢了');return}
+ if(msg.seq!==n.serial)return
+ if(msg.kind==='move'){
+ if(over||game.turn()===human||typeof msg.data!=='string'||msg.data.length>12)throw Error()
+ const m=game.moves({verbose:true}).find(m=>m.san===msg.data)
+ if(!m||!Number.isFinite(msg.ms)||msg.ms<0||msg.ms>1e12)throw Error()
+ clearRequest();move(m,true);times[m.color]=msg.ms;clock()
+ }else if(msg.kind==='ask'){
+ const what=msg.data
+ if(over&&what==='again'&&modal.open&&!n.pending&&modal.querySelector('[data-rematch]'))modal.close()
+ if(n.pending||!canAsk(what,human==='w'?'b':'w')||modal.open||drag){sendNet('no',what);return}
+ n.pending={what,incoming:true};render()
+ show('<h2>对方请求'+netNames[what]+'</h2><p>'+(what==='undo'?'退回到对方上次落子前。':what==='draw'?'同意后本局将以和棋结束。':'双方交换黑白，重新开局。')+'</p><button class="primary" onclick="respond(true)">同意</button><button onclick="respond(false)">拒绝</button>')
+ }else if((msg.kind==='yes'||msg.kind==='no')&&n.pending&&!n.pending.incoming&&n.pending.what===msg.data){
+ clearRequest()
+ if(msg.kind==='yes')applyRequest(msg.data,human)
+ else{render();toast('对方未同意请求')}
+ }
+ }catch{fail(n,'棋局同步异常')}
+ }
+}
+function sendNet(kind,data){
+ if(!net||net.dead)return false
+ try{
+ if(net.dc.readyState!=='open')throw Error()
+ net.dc.send(JSON.stringify({kind,data,seq:net.serial,ms:kind==='move'?Math.max(0,times[human]+(tick?Date.now()-tick:0)):undefined}));return true
+ }catch{fail(net);return false}
+}
+function clearRequest(){
+ if(net?.pending){net.pending=null;modal.close()}
+}
+function fail(n,reason='连接已断开'){
+ if(n===pairing){retry('直连失败。请尝试双方允许相机及本地网络权限后重新扫码，避免访客 Wi-Fi，或换用手机热点。');return}
+ if(n!==net||n.dead)return
+ n.dead=true;clearRequest();modal.close();shut(n);tick=0;clearPick();drag?.g?.remove();drag=null
+ render()
+ show('<h2>'+reason+'</h2><p>当前棋局已停止。重新配对会另开一局。</p><button class="primary" onclick="repair()">重新配对</button><button onclick="modal.close()">查看棋盘</button>')
+}
+function leave(){
+ if(!net)return
+ sendNet('quit')
+ const n=net;net=null;shut(n);modal.close()
+}
+function repair(){leave();startGame(false);nearby()}
+function leavePrompt(two=false){
+ show('<h2>退出附近联机？</h2><p>当前对局将结束，切换到'+(two?'双人同屏':'人机模式')+'。</p><button class="primary" onclick="leave();startGame('+two+')">退出联机</button><button onclick="modal.close()">取消</button>')
+}
+function netEnd(result){
+ clearRequest();clearPick();modal.close();over=result;tick=0;drag?.g?.remove();drag=null;render()
+ show('<h2>'+result+'</h2><p>本局共走了 '+historyList.length+' 步</p><button class="primary" data-rematch onclick="modal.close();askNet(\'again\')">换边再战</button><button onclick="modal.close()">查看棋盘</button>')
+}
+function canAsk(what,by){
+ if(what==='again')return !!over
+ if(over)return false
+ return what==='draw'||(what==='undo'&&historyList.some(m=>m.color===by))
+}
+function askNet(what){
+ if(!net||net.dead||net.pending||!canAsk(what,human))return
+ if(sendNet('ask',what)){
+ net.pending={what,incoming:false};render()
+ show('<h2>已请求'+netNames[what]+'</h2><p>正在等待对方答复。若对方已走棋，请重新申请。</p><button onclick="leave();startGame(false)">退出联机</button>')
+ }
+}
+modal.oncancel=e=>{if(net?.pending){e.preventDefault();if(net.pending.incoming)respond(false)}}
+function respond(ok){
+ if(!net?.pending?.incoming)return
+ const what=net.pending.what
+ if(!sendNet(ok?'yes':'no',what))return
+ clearRequest()
+ if(ok)applyRequest(what,human==='w'?'b':'w')
+ else render()
+}
+function applyRequest(what,by){
+ net.serial++
+ if(what==='again'){net.side=human==='w'?'b':'w';startGame(false)}
+ else if(what==='draw')netEnd('双方同意和棋')
+ else{
+ do{game.undo();historyList.pop()}while(historyList.length&&game.turn()!==by)
+ clearPick();tick=historyList.length?Date.now():0;render();toast('已同意悔棋')
+ }
+}
+function netControls(){
+ if(!net)return
+ const blocked=net.dead||!!net.pending
+ $('netState').textContent=net.dead?'已断开':net.pending?'等待确认':'● 已连接'
+ $('undo').disabled=blocked||!canAsk('undo',human)
+ $('drawBtn').disabled=$('giveUp').disabled=blocked||!!over
+ $('start').disabled=!!net.pending
+ $('start').lastChild.textContent=net.dead?'重新配对':over?'换边再战':'退出联机'
+}
+$('giveUp').onclick=()=>show('<h2>确认认输？</h2><button class="primary" onclick="if(sendNet(\'resign\'))netEnd(\'你已认输\')">认输</button><button onclick="modal.close()">取消</button>')
+window.addEventListener('pagehide',()=>{
+ if(pairing)cancelPair()
+ if(net&&!net.dead){sendNet('quit');fail(net,'已离开联机页面')}
+})
+
 toggle();startGame();setInterval(clock,500)
 </script></html>
